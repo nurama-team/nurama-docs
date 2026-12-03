@@ -1,6 +1,6 @@
 # MCP tools
 
-131 tools (78 mutating).
+132 tools (78 mutating).
 
 | Tool | Mutating | Summary |
 | --- | --- | --- |
@@ -101,13 +101,14 @@
 | [get_ai_chat_topic](tools/get_ai_chat_topic.md) | no | Fetch a single AI chat topic by id |
 | [update_ai_chat_topic](tools/update_ai_chat_topic.md) | yes | Rename an AI chat topic or toggle its archived state |
 | [list_project_tasks](tools/list_project_tasks.md) | no | List tasks across a project, with optional filters by board, column, status, assignee, or substring search on the subject |
+| [find_similar_tasks](tools/find_similar_tasks.md) | no | Find existing tasks whose title looks like a task you are about to create — duplicate detection |
 | [list_my_tasks](tools/list_my_tasks.md) | no | List tasks assigned to the bot user (or, in DANGEROUSLY_USE_USER_JWT mode, to the human user) |
 | [get_task_links](tools/get_task_links.md) | no | List every task-link record attached to a single task — i.e |
 | [list_task_events](tools/list_task_events.md) | no | List the audit / activity events for a single task — status changes, assignments, column moves, comments, etc |
 | [list_task_relations](tools/list_task_relations.md) | no | List the chat / message relations attached to a task |
 | [list_chat_task_relations](tools/list_chat_task_relations.md) | no | List task relations anchored in a chat — every task that was created from a message in this chat, or otherwise linked to it |
 | [list_message_task_relations](tools/list_message_task_relations.md) | no | List task relations attached to one chat message — every task that was created from this message or otherwise linked to it |
-| [create_task_relation](tools/create_task_relation.md) | yes | Attach a task to a chat or a chat message — establishes the "this task came from / belongs to this conversation" link the FE renders as a task card |
+| [create_task_relation](tools/create_task_relation.md) | yes | Attach a task to a chat or a chat message — establishes the "this task came from / belongs to this conversation" link the FE renders as a task card — or to an asset, folder or knowledge item of the task's project ("Related to") |
 | [create_task](tools/create_task.md) | yes | Create a new task on a board |
 | [update_task_status](tools/update_task_status.md) | yes | Set a task's top-level status to `pending`, `complete`, or `cancelled` |
 | [update_task_details](tools/update_task_details.md) | yes | Update a task's subject, description, or assignee |

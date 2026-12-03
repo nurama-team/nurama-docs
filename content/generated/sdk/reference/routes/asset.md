@@ -19,6 +19,7 @@
 | Property | Type | Description | Inherited from |
 | ------ | ------ | ------ | ------ |
 | <a id="aigenerated"></a> `aiGenerated?` | `boolean` | True when the bytes were produced by a platform AI process (e.g. promoted from an `aiRevision` scratch row). Drives the "AI Generated" system chip in the asset view; also queryable for admin filtering. Distinct from user tags — set at create/promote time, not editable. | `Omit.aiGenerated` |
+| <a id="canvaslayoutids"></a> `canvasLayoutIds?` | `string`[] | The Canvas Layouts this asset is on. | `Omit.canvasLayoutIds` |
 | <a id="chats"></a> `chats?` | \{ `creator?`: [`Chat`](#chat); `reviewer?`: [`Chat`](#chat); \} | - | - |
 | `chats.creator?` | [`Chat`](#chat) | - | - |
 | `chats.reviewer?` | [`Chat`](#chat) | - | - |

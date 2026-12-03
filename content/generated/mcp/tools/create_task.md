@@ -2,7 +2,7 @@
 
 > **Mutating** — this tool writes to Nurama.
 
-Create a new task on a board. WRITE OPERATION — the task appears under the bot user as creator and is visible to every member who can see the board. If no `columnId` is provided the task lands in the board's default column. Use `list_project_boards` first if you do not know which `boardId` to target. Optional `announce` posts a Nu-style reply in a chat threaded under a referenced message, with the new task rendered as a taskCard and linked via TaskRelation. Use it when the task originated from a specific message and you want the conversation to surface the new task inline.
+Create a new task on a board. WRITE OPERATION — the task appears under the bot user as creator and is visible to every member who can see the board. Call `find_similar_tasks` first to avoid filing a duplicate; the created task also returns `similarTasks`, the existing tasks it looks like. If no `columnId` is provided the task lands in the board's default column. Use `list_project_boards` first if you do not know which `boardId` to target. Optional `announce` posts a Nu-style reply in a chat threaded under a referenced message, with the new task rendered as a taskCard and linked via TaskRelation. Use it when the task originated from a specific message and you want the conversation to surface the new task inline.
 
 ## Input
 

@@ -65,6 +65,18 @@
 
 ***
 
+### GetSimilarTasksParams
+
+#### Properties
+
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="excludetaskid"></a> `excludeTaskId?` | `string` | A task to leave out of the results, e.g. the one whose title is being edited. |
+| <a id="limit"></a> `limit?` | `number` | 1–20, default 5. |
+| <a id="subject-1"></a> `subject` | `string` | The draft task title to compare against existing tasks. |
+
+***
+
 ### LinkTaskData
 
 #### Properties
@@ -95,6 +107,16 @@
 | Property | Type |
 | ------ | ------ |
 | <a id="columns-1"></a> `columns` | \{ `id`: `string`; `sortOrder`: `number`; \}[] |
+
+***
+
+### SimilarTasksResponse
+
+#### Properties
+
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="results"></a> `results` | `SimilarTask`[] | Best match first. Empty when nothing is close enough. |
 
 ***
 
@@ -137,7 +159,25 @@
 | ------ | ------ |
 | <a id="assignedtoid-1"></a> `assignedToId?` | `string` \| `null` |
 | <a id="description-5"></a> `description?` | `string` \| `null` |
-| <a id="subject-1"></a> `subject?` | `string` |
+| <a id="subject-2"></a> `subject?` | `string` |
+
+## Type Aliases
+
+### CreatedBoardTask
+
+```ts
+type CreatedBoardTask = Task & {
+  similarTasks?: SimilarTask[];
+};
+```
+
+A created task, with the existing tasks it looks like (possible duplicates).
+
+#### Type Declaration
+
+| Name | Type |
+| ------ | ------ |
+| `similarTasks?` | `SimilarTask`[] |
 
 ## Functions
 
@@ -148,7 +188,7 @@ function default(client): {
   addColumn: Promise<BoardColumn>;
   addExistingTaskToBoard: Promise<Task>;
   createBoard: Promise<Board>;
-  createBoardTask: Promise<Task>;
+  createBoardTask: Promise<CreatedBoardTask>;
   deleteBoard: Promise<{
      deletedTaskIds: string[];
      disposition: string;
@@ -161,6 +201,7 @@ function default(client): {
   getBoardTasks: Promise<Task[]>;
   getProjectBoards: Promise<Board[]>;
   getProjectTasks: Promise<any>;
+  getSimilarTasks: Promise<SimilarTasksResponse>;
   moveTask: Promise<Task>;
   removeTaskFromBoard: Promise<Task>;
   reorderColumns: Promise<BoardColumn[]>;
@@ -185,7 +226,7 @@ function default(client): {
 | `addColumn()` | (`boardId`, `data`) => `Promise`\<`BoardColumn`\> | Add a column to a board. Appended at the end unless `sortOrder` is provided. |
 | `addExistingTaskToBoard()` | (`boardId`, `data`) => `Promise`\<`Task`\> | Attach an existing project task to a board (no new task is created). |
 | `createBoard()` | (`data`) => `Promise`\<`Board`\> | Create a new board inside a project. If `columns` are omitted the server seeds the standard four-column layout. |
-| `createBoardTask()` | (`boardId`, `data`) => `Promise`\<`Task`\> | Create a task directly on a board. When `announce` is supplied the server also posts a Nu reply in the named chat threaded under the given message, with this task linked via TaskRelation. |
+| `createBoardTask()` | (`boardId`, `data`) => `Promise`\<[`CreatedBoardTask`](#createdboardtask)\> | Create a task directly on a board. When `announce` is supplied the server also posts a Nu reply in the named chat threaded under the given message, with this task linked via TaskRelation. The returned task carries `similarTasks`: existing tasks it looks like. To warn before creating, call `getSimilarTasks` first. |
 | `deleteBoard()` | (`boardId`, `body?`) => `Promise`\<\{ `deletedTaskIds`: `string`[]; `disposition`: `string`; `message`: `string`; `reassignedTaskIds`: `string`[]; \}\> | Delete a board. `disposition` controls what happens to its tasks: `unassign` (default — tasks survive boardless), `delete`, or `reassign` to another board/column. |
 | `deleteColumn()` | ( `boardId`, `columnId`, `targetColumnId?` ) => `Promise`\<`void`\> | Delete a column. If the column holds tasks, pass `targetColumnId` to move them; otherwise the call fails. |
 | `followBoard()` | (`boardId`) => `Promise`\<`Board`\> | Follow a board to receive notifications about its tasks. |
@@ -193,6 +234,7 @@ function default(client): {
 | `getBoardTasks()` | (`boardId`, `params?`) => `Promise`\<`Task`[]\> | List tasks on a board, optionally narrowed by column / assignee / tag / status / search. |
 | `getProjectBoards()` | (`projectId`, `params?`) => `Promise`\<`Board`[]\> | List boards in a project. Filters by visibility, free-text search, and tag ids. |
 | `getProjectTasks()` | (`projectId`, `params?`) => `Promise`\<`any`\> | List every task in a project across all boards. Use `boardId: 'unassigned'` to fetch only tasks not yet placed on a board. |
+| `getSimilarTasks()` | (`projectId`, `params`) => `Promise`\<[`SimilarTasksResponse`](#similartasksresponse)\> | Duplicate detection for task creation: the tasks already on the project's boards whose title looks like `subject`, best match first. Matches on stemmed words and spelling, with no AI. Searches every board the caller can see. Advisory — creating a task is never blocked. |
 | `moveTask()` | ( `boardId`, `taskId`, `data` ) => `Promise`\<`Task`\> | Move a task to a different column on the same board. |
 | `removeTaskFromBoard()` | (`boardId`, `taskId`) => `Promise`\<`Task`\> | Detach a task from a board. The task itself is preserved as boardless. |
 | `reorderColumns()` | (`boardId`, `data`) => `Promise`\<`BoardColumn`[]\> | Reorder a board's columns. The request must include every column id. |

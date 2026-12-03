@@ -584,10 +584,280 @@
         "x-required-scope": "ai:use"
       }
     },
+    "/ai/task-duplicate-check": {
+      "post": {
+        "summary": "Ask Nu which task drafts repeat an existing task.",
+        "description": "\"Check with Nu\" for task drafts. Compares up to 10 drafts with the tasks already on\nthe project's boards and returns, for each draft, the existing tasks Nu judges to be\nthe same piece of work, each with a one-line reason. Nu compares meaning, so it can\nmatch tasks that share no words; for a free match on wording alone use\n`GET /boards/project/{projectId}/similar-tasks`.\n\nThis is the step `POST /ai/task-generation` runs on its own drafts where\n`aiTaskGenerationCheckDuplicates` is on, offered here for drafts written by hand.\nIt is advisory: nothing is created, changed or blocked.\n\n**What the drafts are compared with.** Chosen without AI: for each draft the closest\ntitle matches, plus the project's newest open tasks, up to 40 in all, on boards of\nthe side given by `visibility`. When the project has no such tasks, no model call is\nmade: `checked` is false and nothing is billed.\n\n**Gates.** Those of task generation — `canAiGenerateTasks`,\n`requireCapability('boards', projectId)`, `requireCapability('ai', workspaceId)`,\n`aiTaskGenerationEnabled` (and `aiTaskGenerationAllowReviewer` for a caller with no\ncreator-side role), a credit balance covering the worst case — and the\n`aiTaskGenerationCheckDuplicates` setting itself.\n",
+        "tags": [
+          "AI"
+        ],
+        "security": [
+          {
+            "oauth2": [
+              "ai:use"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "workspaceId",
+                  "projectId",
+                  "tasks"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "creator",
+                      "reviewer"
+                    ],
+                    "description": "The side of the project the drafts are for. Defaults to `creator`; a caller who cannot read that side is given the reviewer side."
+                  },
+                  "tasks": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "subject"
+                      ],
+                      "properties": {
+                        "subject": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "description": {
+                          "type": "string",
+                          "maxLength": 20000,
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One result per draft, in the order sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "possibleDuplicates": {
+                            "type": "array",
+                            "description": "Existing tasks this draft repeats. Empty when there are none.",
+                            "items": {
+                              "allOf": [
+                                {
+                                  "$ref": "#/components/schemas/SimilarTask"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "score": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1,
+                                      "description": "How alike the two titles are. Can be low — Nu matches on meaning, not wording."
+                                    },
+                                    "reason": {
+                                      "type": "string",
+                                      "description": "One sentence from Nu on what the two tasks have in common."
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "checked": {
+                      "type": "boolean",
+                      "description": "False when the project had no tasks to compare with, so no model call was made."
+                    },
+                    "billedCredits": {
+                      "type": "integer"
+                    },
+                    "balanceAfter": {
+                      "type": "integer",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "description": "Not enough credits (`creditBalanceInsufficient`)."
+          },
+          "403": {
+            "description": "The caller lacks the permission (`forbidden`), or the feature or its duplicate check is off (`aiFeatureNotEnabled`, `capabilityNotAvailable`).\n"
+          },
+          "502": {
+            "description": "Upstream provider failure, or a reply that could not be read (`aiProviderFailure`). No credits are deducted."
+          }
+        },
+        "x-required-scope": "ai:use"
+      }
+    },
+    "/ai/task-merge": {
+      "post": {
+        "summary": "Ask Nu to fold a task draft into an existing task's description.",
+        "description": "\"Merge with Nu\". When a draft task repeats an existing one, returns the existing\ntask's description rewritten so that it also carries what the draft adds, with a\none-line summary of what was added.\n\n**It proposes and writes nothing.** Show the result to a person and, if they accept\nit, apply it with `PUT /tasks/{taskId}/details`, which enforces the usual permission\nto edit the task. `changed` is false when the draft added nothing.\n\nNu is told to keep everything the existing description says; a reply that lost part\nof it is rejected rather than returned. A description over 12,000 characters is not\nmerged (`aiTaskMergeDescriptionTooLong`): add the details as a message instead.\n\n**Access.** The task must be in `projectId` and on a board the caller can see.\nGates are those of task generation, plus the `aiTaskGenerationCheckDuplicates`\n(\"Manage duplicates\") setting.\n",
+        "tags": [
+          "AI"
+        ],
+        "security": [
+          {
+            "oauth2": [
+              "ai:use"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "workspaceId",
+                  "projectId",
+                  "taskId",
+                  "draft"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "taskId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "The existing task the draft is merged into."
+                  },
+                  "draft": {
+                    "type": "object",
+                    "required": [
+                      "subject"
+                    ],
+                    "properties": {
+                      "subject": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "description": {
+                        "type": "string",
+                        "maxLength": 20000,
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The proposed description. Nothing has been changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "description": {
+                      "type": "string",
+                      "description": "The existing task's full description with the draft's details folded in (Markdown)."
+                    },
+                    "summary": {
+                      "type": "string",
+                      "description": "One sentence on what was added."
+                    },
+                    "changed": {
+                      "type": "boolean",
+                      "description": "False when the draft added nothing and `description` equals the existing one."
+                    },
+                    "billedCredits": {
+                      "type": "integer"
+                    },
+                    "balanceAfter": {
+                      "type": "integer",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "description": "Not enough credits (`creditBalanceInsufficient`)."
+          },
+          "403": {
+            "description": "The caller lacks the permission or cannot see the task's board (`forbidden`), or the feature or its duplicate management is off (`aiFeatureNotEnabled`, `capabilityNotAvailable`).\n"
+          },
+          "422": {
+            "description": "The existing description is too long to merge into (`aiTaskMergeDescriptionTooLong`)."
+          },
+          "502": {
+            "description": "Upstream provider failure, or a reply that could not be used (`aiProviderFailure`). No credits are deducted."
+          }
+        },
+        "x-required-scope": "ai:use"
+      }
+    },
     "/ai/task-generation": {
       "post": {
         "summary": "Convert a chat message into one or more board-task drafts.",
-        "description": "Generates a list of `{ subject, description }` task drafts from a\nchat message. Used by the chat composer's per-message create-task\ndropdown (\"Generate with Nu\" option). The frontend opens the\nEnhancedTaskCreatorModal in a loading state, calls this endpoint,\nand seeds the modal's draft list from the `tasks` array.\n\n**Compound capability requirement.** Unlike Polish, this endpoint\nrequires BOTH `requireCapability('boards', projectId)` and\n`requireCapability('ai', workspaceId)`; both `workspaceId` and\n`projectId` must resolve to an active subscription. Either capability\nmissing returns `capabilityNotAvailable`.\n\n**Context window.** `contextMessages` is the preceding chat\nthread (oldest first). The server caps at 10 messages and each\nentry's `content` at 8000 characters; supply the messages immediately\nbefore the focal one so the model can resolve pronouns and references.\n\n**Permission.** Requires `canAiGenerateTasks` (granted to all\nworkspace/project admins via `ai:*`, plus to creator / reviewer /\nreviewerAdmin role bundles explicitly).\n\n**Pre-prompt.** If the workspace or project has\n`aiTaskGenerationPreprompt` configured, it is appended to the\nsystem prompt as an override block (project value wins per-key).\nSeparate from `aiCustomPreprompt` so admins can tune task style\nwithout affecting Polish or Chat output.\n\nCaps:\n  - `messageText` is capped at 8000 characters.\n  - `contextMessages` is capped at 10 entries; each entry's\n    `content` is capped at 8000 characters and `authorName` at 100.\n  - The LLM is instructed to emit at most 10 tasks; the server\n    also enforces this cap defensively.\n",
+        "description": "Generates a list of `{ subject, description }` task drafts from a\nchat message. Used by the chat composer's per-message create-task\ndropdown (\"Generate with Nu\" option). The frontend opens the\nEnhancedTaskCreatorModal in a loading state, calls this endpoint,\nand seeds the modal's draft list from the `tasks` array.\n\n**Compound capability requirement.** Unlike Polish, this endpoint\nrequires BOTH `requireCapability('boards', projectId)` and\n`requireCapability('ai', workspaceId)`; both `workspaceId` and\n`projectId` must resolve to an active subscription. Either capability\nmissing returns `capabilityNotAvailable`.\n\n**Context window.** `contextMessages` is the preceding chat\nthread (oldest first). The server caps at 10 messages and each\nentry's `content` at 8000 characters; supply the messages immediately\nbefore the focal one so the model can resolve pronouns and references.\n\n**Permission.** Requires `canAiGenerateTasks` (granted to all\nworkspace/project admins via `ai:*`, plus to creator / reviewer /\nreviewerAdmin role bundles explicitly).\n\n**Pre-prompt.** If the workspace or project has\n`aiTaskGenerationPreprompt` configured, it is appended to the\nsystem prompt as an override block (project value wins per-key).\nSeparate from `aiCustomPreprompt` so admins can tune task style\nwithout affecting Polish or Chat output.\n\n**Check for duplicates.** If the workspace or project has\n`aiTaskGenerationCheckDuplicates` on, the drafts are then compared\nagainst the tasks already on the project's boards, on the side the\ndrafts are for. A draft Nu judges to repeat one carries\n`possibleDuplicates`: the existing task and a one-line reason. This\nis a second model call, billed with the first; it is skipped when\nthe project has no tasks to compare with, and it never fails the\nrequest — on any error the drafts are returned unmarked.\n\nCaps:\n  - `messageText` is capped at 8000 characters.\n  - `contextMessages` is capped at 10 entries; each entry's\n    `content` is capped at 8000 characters and `authorName` at 100.\n  - The LLM is instructed to emit at most 10 tasks; the server\n    also enforces this cap defensively.\n",
         "tags": [
           "AI"
         ],
@@ -2445,6 +2715,7 @@
               "customThumbnailOriginal",
               "customThumbnail",
               "documentText",
+              "documentMarkdown",
               "storyboard"
             ]
           }
@@ -5700,11 +5971,26 @@
         },
         "responses": {
           "201": {
-            "description": "Task created on board",
+            "description": "Task created on board. `similarTasks` lists existing tasks the new one looks\nlike (see `GET /boards/project/{projectId}/similar-tasks`); it is empty when\nthere are none.\n",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Task"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Task"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "similarTasks": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/SimilarTask"
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -6453,6 +6739,96 @@
         "x-required-scope": "tasks:write"
       }
     },
+    "/boards/project/{projectId}/similar-tasks": {
+      "get": {
+        "summary": "Find existing tasks similar to a draft title",
+        "description": "Duplicate detection for task creation. Given the title of a task that is about to\nbe created, returns the tasks already on the project's boards that look like the\nsame piece of work, best match first. Call it before creating a task and show the\nresult to whoever is creating it.\n\nMatching is on task titles and uses no AI: stemmed words (\"fixing\" matches \"fix\")\nand spelling (\"onbording\" matches \"onboarding\"). Every active board the caller can\nsee is searched, not only the board the new task is headed for. Completed and\nclosed tasks are included, with `isOpen: false`.\n\nThe result is advisory. Creating a task is never blocked by it. The create\nendpoints return the same list as `similarTasks` for the task they created, so a\ncaller that did not check first still finds out.\n\nAn empty `results` means nothing was close enough (`score` below 0.5), or the\ntitle is shorter than three characters. API tokens need the `tasks:read` scope.\n",
+        "tags": [
+          "Board Tasks"
+        ],
+        "security": [
+          {
+            "oauth2": [
+              "tasks:read"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "subject",
+            "in": "query",
+            "required": true,
+            "description": "The draft task title to compare against existing tasks.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "excludeTaskId",
+            "in": "query",
+            "description": "A task to leave out of the results, e.g. the task whose title is being edited.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 5
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Similar tasks, best match first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SimilarTask"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-required-scope": "tasks:read"
+      }
+    },
     "/boards/project/{projectId}/tasks": {
       "get": {
         "summary": "Search tasks across all boards in a project",
@@ -6728,6 +7104,8 @@
                         "projects:write",
                         "workspaces:read",
                         "workspaces:write",
+                        "knowledge:read",
+                        "knowledge:write",
                         "convos:read",
                         "convos:write",
                         "notifications:read",
@@ -10060,6 +10438,14 @@
                       "$ref": "#/components/schemas/UUID"
                     }
                   },
+                  "knowledgeMentions": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "description": "Array of knowledge item IDs mentioned in the message using {{knowledgeMention:itemId}} tokens. Each must be a non-draft item of the chat's project or its workspace that the chat's audience may read.",
+                    "items": {
+                      "$ref": "#/components/schemas/UUID"
+                    }
+                  },
                   "publicMentions": {
                     "type": "array",
                     "maxItems": 10,
@@ -10631,6 +11017,14 @@
                     },
                     "maxItems": 10,
                     "description": "Array of submission IDs mentioned in the message using {{submissionMention:submissionId}} tokens."
+                  },
+                  "knowledgeMentions": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "description": "Array of knowledge item IDs mentioned in the message using {{knowledgeMention:itemId}} tokens. Each must be a non-draft item of the chat's project or its workspace that the chat's audience may read.",
+                    "items": {
+                      "$ref": "#/components/schemas/UUID"
+                    }
                   },
                   "publicMentions": {
                     "type": "array",
@@ -11496,7 +11890,7 @@
         "tags": [
           "Config"
         ],
-        "description": "Returns the current platform configuration: validation limits, approved colours, roles and their permissions, billable roles, supported / restricted file types, supported media types per asset function, and feature flags for convos and link previews. Public — no authentication required.\n",
+        "description": "Returns the current platform configuration: validation limits, approved colours, roles and their permissions, billable roles, supported / restricted file types, supported media types per asset function, feature flags for convos and link previews, and a description of the instance answering (its addresses and capabilities). Public — no authentication required.\n",
         "responses": {
           "200": {
             "description": "Current platform configuration.",
@@ -11581,12 +11975,84 @@
                             }
                           }
                         },
+                        "instance": {
+                          "type": "object",
+                          "description": "The Nurama instance answering this request and the public addresses of its parts. An instance is one database plus its file storage; most accounts live on a single shared one.\n",
+                          "properties": {
+                            "slug": {
+                              "type": "string",
+                              "description": "Short identifier of the instance.",
+                              "example": "prime"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Display name of the instance.",
+                              "example": "Nurama"
+                            },
+                            "apiVersion": {
+                              "type": "string",
+                              "description": "Version of the API this instance runs.",
+                              "example": "0.3.3"
+                            },
+                            "urls": {
+                              "type": "object",
+                              "properties": {
+                                "api": {
+                                  "type": "string",
+                                  "description": "Base URL of the REST API."
+                                },
+                                "web": {
+                                  "type": "string",
+                                  "description": "Base URL of the web app."
+                                },
+                                "socket": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "Base URL of the Socket.IO server. Null when the instance does not report one."
+                                },
+                                "media": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "Base URL that processed media key paths are served under."
+                                }
+                              }
+                            },
+                            "capabilities": {
+                              "type": "object",
+                              "properties": {
+                                "mediaProcessing": {
+                                  "type": "object",
+                                  "description": "Per media type, whether uploads are post-processed. Where false, an asset becomes active with its original file only and no thumbnail or stream is produced.\n",
+                                  "additionalProperties": {
+                                    "type": "boolean"
+                                  },
+                                  "example": {
+                                    "image": true,
+                                    "video": true,
+                                    "audio": true,
+                                    "3d": true,
+                                    "document": true
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
                         "convos": {
                           "type": "object",
                           "properties": {
                             "enabled": {
                               "type": "boolean",
                               "description": "Whether the Convos (voice/video) feature is enabled on this deployment."
+                            }
+                          }
+                        },
+                        "terms": {
+                          "type": "object",
+                          "properties": {
+                            "version": {
+                              "type": "string",
+                              "description": "The current version of the Terms of Service and Privacy Policy. An account whose `termsVersion` differs is asked to accept it (`POST /v1/users/accept-terms`)."
                             }
                           }
                         },
@@ -12106,7 +12572,7 @@
     "/convos/{convoId}/artifacts/{kind}/{dailyId}/promote": {
       "post": {
         "summary": "Promote a convo recording or transcript to an asset",
-        "description": "Promote one of a convo's bundled artifacts to a standalone Asset, so it appears alongside\nordinary uploads and can be shared, annotated and organised like any other file.\n\nPromotion is **additive**: the artifact stays bundled with the convo as well. The bytes are\ntherefore stored twice and counted twice against workspace storage.\n\nA recording is copied as-is and enters the video pipeline. A transcript is written as a `.txt`\nbuilt from the extracted transcript text rather than the stored `.vtt` — WebVTT is not a\nsupported document type — and enters the document pipeline, so the result is a PDF that can be\nannotated. The original `.vtt` stays bundled for anything needing cue timing.\n\nThe destination follows the convo: one scoped to a project becomes a normal project asset,\nwhile a convo in a chat with no project becomes a chat attachment.\n\nIdempotent — promoting the same artifact twice returns the first asset and\n`alreadyPromoted: true` rather than making a second copy.\n\nGates: convos feature flag (403 `featureDisabled`) and `canUpdateConvo` — only the user who\nstarted the convo may promote its artifacts.\n",
+        "description": "Promote one of a convo's bundled artifacts to a standalone Asset, so it appears alongside\nordinary uploads and can be shared, annotated and organised like any other file.\n\nA **recording** is already an asset — owned by its convo, processed for streaming and counted\ntoward workspace storage from the moment it arrives. Promoting it into a project *moves* that\nasset: it becomes the project's, with a place in its files and its own chats, and nothing is\ncopied or processed again. The convo goes on playing the same asset, so deleting it from the\nproject removes the convo's recording too. (A recording stored before recordings were assets\nis copied and processed here instead, and is held twice.)\n\nA **transcript** is written as a `.txt` built from the extracted transcript text rather than\nthe stored `.vtt` — WebVTT is not a supported document type — and enters the document\npipeline, so the result is a PDF that can be annotated. The original `.vtt` stays bundled for\nanything needing cue timing.\n\nThe destination follows the convo: one scoped to a project becomes a normal project asset,\nwhile a convo in a chat with no project becomes a chat attachment.\n\nIdempotent — promoting the same artifact twice returns the first asset and\n`alreadyPromoted: true` rather than making a second copy.\n\nGates: convos feature flag (403 `featureDisabled`) and `canUpdateConvo` — only the user who\nstarted the convo may promote its artifacts.\n",
         "tags": [
           "Convos"
         ],
@@ -13128,7 +13594,7 @@
           "Invites"
         ],
         "summary": "Get specific invite (public)",
-        "description": "Public route — no authentication. Used by the invite landing page before the invitee has an account. Returns the invite with `inviter`, `invitee` and `resource` populated. An unknown id returns an empty body (the record is simply not found; no 404 is raised).",
+        "description": "Public route — no authentication. Used by the invite landing page before the invitee has an account. Returns the invite with `inviter` populated (public profile) and `resource` as a summary (`id`, `name`, `slug`, `color`, `logo`; a project also carries `workspaceId` and a `workspace` summary), plus `expired`, true when an active invite is past `expires`. An unknown id is a 404.",
         "operationId": "getInvite",
         "parameters": [
           {
@@ -13154,6 +13620,9 @@
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           }
         },
         "security": [
@@ -14731,7 +15200,7 @@
           "Projects"
         ],
         "summary": "Full-text search across project content.",
-        "description": "Searches across assets, chat messages, and tasks within a project using Postgres full-text search (`websearch_to_tsquery`). Results are ranked by `ts_rank` and respect the caller's visibility (creator / reviewer) permissions. Each hit includes a populated `record` shaped per the content type's native list view. Requires `canGetProject`.\n",
+        "description": "Searches across assets, chat messages, tasks and knowledge items within a project using Postgres full-text search (`websearch_to_tsquery`). Results are ranked by `ts_rank` and respect the caller's visibility (creator / reviewer) permissions. Each hit includes a populated `record` shaped per the content type's native list view. Requires `canGetProject`.\n",
         "operationId": "searchProject",
         "security": [
           {
@@ -14766,7 +15235,8 @@
                   "enum": [
                     "asset",
                     "chatMessage",
-                    "task"
+                    "task",
+                    "knowledgeItem"
                   ]
                 },
                 {
@@ -14776,7 +15246,8 @@
                     "enum": [
                       "asset",
                       "chatMessage",
-                      "task"
+                      "task",
+                      "knowledgeItem"
                     ]
                   }
                 }
@@ -15327,7 +15798,9 @@
                   "public",
                   "member",
                   "task",
-                  "convo"
+                  "convo",
+                  "knowledge",
+                  "knowledgeRelease"
                 ]
               }
             },
@@ -19613,7 +20086,7 @@
       ],
       "patch": {
         "summary": "Update a single project setting",
-        "description": "Updates one key of the project's `settings` JSON column. Mirrors the\nworkspace settings endpoint. Requires `canManageProjectSettings`\n(no subscription check on this route).\n\nAt the project level every setting accepts `null`, meaning \"inherit the\nworkspace's value\". Otherwise the type of `value` depends on `name`:\n\n- `allowAiFeatures`, `aiPolishEnabled`, `aiComposeEnabled`, `aiChatEnabled`,\n  `aiAssistEnabled`, `aiTaskGenerationEnabled`, `aiConvoSummaryEnabled`,\n  `aiConvoAutoSummaryEnabled`, `aiImageRevisionEnabled`,\n  `aiPolishAllowReviewer`, `aiComposeAllowReviewer`, `aiChatAllowReviewer`,\n  `aiAssistAllowReviewer`, `aiTaskGenerationAllowReviewer`,\n  `aiImageRevisionAllowReviewer` — boolean.\n- `aiAssistFollowUpWindow` — integer, 0–30.\n- `aiCustomPreprompt`, `aiTaskGenerationPreprompt` — string (may be empty; empty means \"no preprompt\", null means inherit).\n- `aiChatTools`, `aiAssistTools` — object mapping tool names (`^[a-z][a-z0-9_]*$`) to boolean or null.\n- `originalPruning` — an `OriginalPruningPolicy` object, or null to turn automatic\n  pruning off.\n\nA `value` of the wrong type for the setting is a validation error (400).\n",
+        "description": "Updates one key of the project's `settings` JSON column. Mirrors the\nworkspace settings endpoint. Requires `canManageProjectSettings`\n(no subscription check on this route).\n\nAt the project level every setting accepts `null`, meaning \"inherit the\nworkspace's value\". Otherwise the type of `value` depends on `name`:\n\n- `allowAiFeatures`, `aiPolishEnabled`, `aiComposeEnabled`, `aiChatEnabled`,\n  `aiAssistEnabled`, `aiTaskGenerationEnabled`, `aiTaskGenerationCheckDuplicates`,\n  `aiConvoSummaryEnabled`,\n  `aiConvoAutoSummaryEnabled`, `aiImageRevisionEnabled`,\n  `aiPolishAllowReviewer`, `aiComposeAllowReviewer`, `aiChatAllowReviewer`,\n  `aiAssistAllowReviewer`, `aiTaskGenerationAllowReviewer`,\n  `aiImageRevisionAllowReviewer` — boolean.\n- `aiAssistFollowUpWindow` — integer, 0–30.\n- `aiCustomPreprompt`, `aiTaskGenerationPreprompt` — string (may be empty; empty means \"no preprompt\", null means inherit).\n- `aiChatTools`, `aiAssistTools` — object mapping tool names (`^[a-z][a-z0-9_]*$`) to boolean or null.\n- `originalPruning` — an `OriginalPruningPolicy` object, or null to turn automatic\n  pruning off.\n\nA `value` of the wrong type for the setting is a validation error (400).\n",
         "tags": [
           "Projects"
         ],
@@ -22948,7 +23421,7 @@
     "/tasks/{taskId}/relations": {
       "get": {
         "summary": "List task relations",
-        "description": "Returns a page of \"Related To\" entries for a task, populated with chat / message / asset / submission / public-link context and the user who created each relation. Rows whose chat the caller cannot read are filtered out (`totalResults` reflects the filtered page). Requires read access to the task's board.\n",
+        "description": "Returns a page of \"Related To\" entries for a task, populated with chat / message / asset / submission / public-link / folder / knowledge-item context and the user who created each relation. Rows whose chat or item the caller cannot read, and items that are deleted (or knowledge moved back to draft), are filtered out (`totalResults` reflects the filtered page). Requires read access to the task's board.\n",
         "tags": [
           "Task Relations"
         ],
@@ -22991,8 +23464,8 @@
         "x-required-scope": "tasks:read"
       },
       "post": {
-        "summary": "Relate a chat or chat message to a task",
-        "description": "Creates a relation between a task and either a Chat or a single ChatMessage. The task must be on a board.\nVisibility rules are enforced server-side:\n\n  - Submission and public chats can attach to any task.\n  - Creator chats only attach to tasks on creator-visibility boards.\n  - Reviewer chats only attach to tasks on reviewer-visibility boards.\n\nFor chat messages the visibility is derived from the message's parent chat.\nRequires update access on the task's board plus read access to the chat / message being attached.\n",
+        "summary": "Relate a chat, message, asset, folder or knowledge item to a task",
+        "description": "Creates a relation between a task and a Chat, a single ChatMessage, or an Asset, Folder or KnowledgeItem of\nthe task's project (a knowledge item may also be workspace-level knowledge; drafts cannot be related). The task\nmust be on a board. Mentioning an asset, folder or knowledge item in the task's description relates it\nautomatically.\nVisibility rules are enforced server-side:\n\n  - Submission and public chats can attach to any task.\n  - Creator chats only attach to tasks on creator-visibility boards.\n  - Reviewer chats only attach to tasks on reviewer-visibility boards.\n\nFor chat messages the visibility is derived from the message's parent chat. An asset, folder or knowledge item\nattaches only when one of its visibilities is one of the board's.\nRequires update access on the task's board plus read access to the chat / message / item being attached.\n",
         "tags": [
           "Task Relations"
         ],
@@ -23025,13 +23498,16 @@
                   "resourceId": {
                     "type": "string",
                     "format": "uuid",
-                    "description": "ID of the chat or chat message to relate"
+                    "description": "ID of the chat, chat message, asset, folder or knowledge item to relate"
                   },
                   "resourceType": {
                     "type": "string",
                     "enum": [
                       "chat",
-                      "chatMessage"
+                      "chatMessage",
+                      "asset",
+                      "folder",
+                      "knowledgeItem"
                     ]
                   }
                 },
@@ -23684,6 +24160,13 @@
                           },
                           "task": {
                             "$ref": "#/components/schemas/Task"
+                          },
+                          "similarTasks": {
+                            "type": "array",
+                            "description": "Present when `status` is `created`. Existing tasks the new one looks like; empty when there are none.",
+                            "items": {
+                              "$ref": "#/components/schemas/SimilarTask"
+                            }
                           },
                           "error": {
                             "type": "object",
@@ -25352,6 +25835,13 @@
                     "description": "Hex colour code. Must be one of the approved palette (see `@config/colors.approvedColors`).",
                     "type": "string",
                     "example": "#37474F"
+                  },
+                  "plan": {
+                    "description": "`try` creates the workspace only on the free Try plan (once per account): when this account can't start one, nothing is created and the response is `tryNotAvailable`. Without it, a workspace the account can't put on Try is created with no plan, for a checkout to follow.",
+                    "type": "string",
+                    "enum": [
+                      "try"
+                    ]
                   }
                 }
               }
@@ -25883,7 +26373,7 @@
           "Workspaces"
         ],
         "summary": "Update a single workspace setting.",
-        "description": "Sets one key of the workspace's `settings` JSON column. The `name` path parameter selects the setting and determines the type `value` must have (booleans for the toggles, bounded integers for the credit budgets, strings for the pre-prompts, `{ toolName: boolean|null }` maps for `aiChatTools` / `aiAssistTools`). Requires `canManageWorkspaceSettings` on the workspace.\n\nSetting-specific behaviour:\n- `autoTopUpEnabled: true` is refused with `autoTopUpRequiresPriorTopUp`\n  until the workspace has made at least one manual credit top-up.\n\n- Flipping `boardsEnabled` true→false schedules every board in the\n  workspace for deletion after a 48h grace window; flipping it back\n  within the window restores them.",
+        "description": "Sets one key of the workspace's `settings` JSON column. The `name` path parameter selects the setting and determines the type `value` must have (booleans for the toggles, bounded integers for the credit budgets, strings for the pre-prompts, `{ toolName: boolean|null }` maps for `aiChatTools` / `aiAssistTools`). Requires `canManageWorkspaceSettings` on the workspace.\n\nSetting-specific behaviour:\n- `autoTopUpEnabled: true` is refused with `autoTopUpRequiresPriorTopUp`\n  until the workspace has made at least one manual credit top-up.\n\n- Flipping `boardsEnabled` true→false schedules every board in the\n  workspace for deletion after a 48h grace window; flipping it back\n  within the window restores them.\n\n- `knowledgeEnabled` turns the Knowledge Base on or off for the\n  workspace. Turning it off deletes nothing: the items are kept and are\n  out of reach until it is turned back on.",
         "security": [
           {
             "oauth2": [
@@ -25914,6 +26404,7 @@
                 "aiAssistEnabled",
                 "aiAssistFollowUpWindow",
                 "aiTaskGenerationEnabled",
+                "aiTaskGenerationCheckDuplicates",
                 "aiConvoSummaryEnabled",
                 "aiConvoAutoSummaryEnabled",
                 "aiImageRevisionEnabled",
@@ -25934,6 +26425,7 @@
                 "aiAssistTools",
                 "boardsEnabled",
                 "convosEnabled",
+                "knowledgeEnabled",
                 "allowOriginalPruning"
               ]
             }
@@ -27929,9 +28421,10 @@
               "asset",
               "project",
               "public",
-              "task"
+              "task",
+              "knowledgeItem"
             ],
-            "description": "The type of resource the chat is about."
+            "description": "The type of resource the chat is about. `knowledgeItem` is a knowledge item's own discussion."
           },
           "replyType": {
             "type": "string",
@@ -28496,6 +28989,14 @@
             },
             "description": "IDs of submissions mentioned in the message."
           },
+          "knowledgeMentions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "IDs of knowledge items mentioned in the message."
+          },
           "publicMentions": {
             "type": "array",
             "items": {
@@ -28990,7 +29491,8 @@
               "media",
               "customThumbnailOriginal",
               "customThumbnail",
-              "documentText"
+              "documentText",
+              "documentMarkdown"
             ],
             "description": "This type is used to determine the file's purpose, not the file type (video, image, etc.)."
           },
@@ -29623,6 +30125,11 @@
             "type": "string",
             "nullable": true
           },
+          "onboardedAt": {
+            "description": "When the owner went through first-run onboarding on the web or desktop (Unix milliseconds); null until then.",
+            "type": "integer",
+            "nullable": true
+          },
           "settings": {
             "type": "object",
             "description": "Workspace settings (AI feature flags such as aiChatEnabled, aiAssistEnabled, aiImageRevisionEnabled, dailyUserAiSpendBudget, ...). Only present when the workspace has changed a setting from the defaults.",
@@ -29820,12 +30327,27 @@
             "type": "boolean",
             "default": false
           },
+          "tryAvailable": {
+            "type": "boolean",
+            "description": "Only on `GET /v1/users` (your own account). Whether you can still start a workspace on the free Try plan, which is once per account."
+          },
           "hasSeen": {
             "type": "array",
             "items": {
               "type": "string"
             },
             "description": "One-time UI elements the user has already seen (e.g. welcomeVideo)."
+          },
+          "termsAcceptedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the user accepted the Terms of Service and Privacy Policy. Null until they have."
+          },
+          "termsVersion": {
+            "type": "string",
+            "nullable": true,
+            "description": "The version accepted. Clients ask again when it isn't the current one (`GET /v1/config` → `terms.version`)."
           },
           "awards": {
             "type": "array",
@@ -30034,7 +30556,9 @@
               "public",
               "member",
               "task",
-              "convo"
+              "convo",
+              "knowledge",
+              "knowledgeRelease"
             ]
           },
           "subjectKey": {
@@ -30803,6 +31327,32 @@
           }
         }
       },
+      "AiPossibleDuplicateTasks": {
+        "type": "array",
+        "description": "Present only where the `aiTaskGenerationCheckDuplicates` setting is on and Nu judged\nthat this draft repeats a task already on the project's boards. Each entry is that\nexisting task and why. Advisory: the draft is returned unchanged, and creating it is\nnever blocked.\n",
+        "items": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/SimilarTask"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "How alike the two titles are. Can be low here — Nu matches on meaning, not wording."
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "One sentence from Nu on what the two tasks have in common."
+                }
+              }
+            }
+          ]
+        }
+      },
       "AiTaskGenerationResponse": {
         "type": "object",
         "properties": {
@@ -30819,13 +31369,16 @@
                 "description": {
                   "type": "string",
                   "description": "Optional expansion (≤20000 chars after trimming); may be empty."
+                },
+                "possibleDuplicates": {
+                  "$ref": "#/components/schemas/AiPossibleDuplicateTasks"
                 }
               }
             }
           },
           "billedCredits": {
             "type": "integer",
-            "description": "Credits actually deducted for this call. Same accounting model\nas `AiPolishResponse.billedCredits`.\n"
+            "description": "Credits actually deducted for this call. Same accounting model\nas `AiPolishResponse.billedCredits`. Includes the duplicate\ncheck, where that ran.\n"
           },
           "balanceAfter": {
             "type": "integer",
@@ -31639,6 +32192,72 @@
           }
         }
       },
+      "SimilarTask": {
+        "type": "object",
+        "description": "An existing task that looks like a draft or newly created task.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "taskNumber": {
+            "type": "integer",
+            "nullable": true
+          },
+          "subject": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "inProgress",
+              "complete",
+              "closed"
+            ]
+          },
+          "isOpen": {
+            "type": "boolean",
+            "description": "True while the task is `pending` or `inProgress`."
+          },
+          "boardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "boardName": {
+            "type": "string",
+            "nullable": true
+          },
+          "columnId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "columnName": {
+            "type": "string",
+            "nullable": true
+          },
+          "columnColor": {
+            "type": "string",
+            "nullable": true
+          },
+          "assignedToId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "score": {
+            "type": "number",
+            "description": "How alike the titles are, from 0.5 (the reporting threshold) to 1 (the same words).",
+            "minimum": 0.5,
+            "maximum": 1
+          }
+        }
+      },
       "TaskLink": {
         "type": "object",
         "properties": {
@@ -31984,6 +32603,14 @@
             "type": "array",
             "maxItems": 10,
             "description": "Array of submission IDs mentioned in the message using {{submissionMention:submissionId}} tokens.",
+            "items": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          "knowledgeMentions": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Array of knowledge item IDs mentioned in the message using {{knowledgeMention:itemId}} tokens. Each must be a non-draft item of the chat's project or its workspace that the chat's audience may read.",
             "items": {
               "$ref": "#/components/schemas/UUID"
             }
@@ -32793,6 +33420,394 @@
           "sizeInMB"
         ]
       },
+      "KnowledgeClass": {
+        "type": "string",
+        "enum": [
+          "instruction",
+          "reference"
+        ],
+        "description": "`instruction` items are always loaded for AI; `reference` items are found by search."
+      },
+      "KnowledgeStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "verified",
+          "needsReview"
+        ]
+      },
+      "KnowledgeVisibility": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "creator",
+            "reviewer"
+          ]
+        },
+        "minItems": 1,
+        "maxItems": 2,
+        "description": "Who can read the item. Must include `creator`."
+      },
+      "KnowledgeShareMode": {
+        "type": "string",
+        "enum": [
+          "all",
+          "selected",
+          "none"
+        ],
+        "default": "none",
+        "description": "Workspace items only. Which projects hold a reference to the item: `all` projects\nin the workspace (including ones created later), the `selected` ones, or `none`\n(it is seen only in the workspace's own Knowledge view).\n"
+      },
+      "KnowledgeSharedProjectIds": {
+        "type": "array",
+        "maxItems": 200,
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "description": "Workspace items only. On a request with `shareMode: selected`: the projects to\nshare with; all must belong to the item's workspace, and at least one is required.\nRefused with any other mode. On a response: the projects whose reference still\nfollows the item.\n"
+      },
+      "KnowledgeShareRequired": {
+        "type": "boolean",
+        "default": false,
+        "description": "Workspace items only. When true, projects may not break their reference to the item off."
+      },
+      "KnowledgeAppliesTo": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "description": "Free-form tags saying what the item applies to (a language, a media type)."
+      },
+      "KnowledgeItemSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null for workspace-level knowledge"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "project",
+              "workspace"
+            ],
+            "description": "Whether the item belongs to a project or to the workspace itself"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Stable identifier within the project, derived from the first title"
+          },
+          "knowledgeClass": {
+            "$ref": "#/components/schemas/KnowledgeClass"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/KnowledgeVisibility"
+          },
+          "status": {
+            "$ref": "#/components/schemas/KnowledgeStatus"
+          },
+          "appliesTo": {
+            "$ref": "#/components/schemas/KnowledgeAppliesTo"
+          },
+          "shareMode": {
+            "$ref": "#/components/schemas/KnowledgeShareMode"
+          },
+          "sharedProjectIds": {
+            "$ref": "#/components/schemas/KnowledgeSharedProjectIds"
+          },
+          "shareRequired": {
+            "$ref": "#/components/schemas/KnowledgeShareRequired"
+          },
+          "currentRevisionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The revision the item's content is now. Send it back as `baseRevisionId` when saving an edit."
+          },
+          "verifiedRevisionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The revision that was last verified."
+          },
+          "revisionCount": {
+            "type": "integer",
+            "description": "How many revisions the item has had. Every change to its title or content adds one."
+          },
+          "releaseCount": {
+            "type": "integer"
+          },
+          "latestRelease": {
+            "type": "object",
+            "nullable": true,
+            "description": "The item's latest numbered release.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "number": {
+                "type": "integer"
+              },
+              "revisionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "note": {
+                "type": "string",
+                "nullable": true
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "followers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The users following the item."
+          },
+          "sourceItemId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Set on a reference - a project item that is a copy of a workspace item shared with the project."
+          },
+          "sourceItemDetachedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the project broke the reference off to edit its own copy. Null while it follows the original."
+          },
+          "sourceChangedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "On a broken-off copy, when the workspace original's title or content last changed after the break."
+          },
+          "sourceItem": {
+            "type": "object",
+            "nullable": true,
+            "description": "The workspace original a reference came from, when it still exists.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string"
+              },
+              "shareRequired": {
+                "type": "boolean"
+              }
+            }
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "creatorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "owner": {
+            "type": "object",
+            "description": "Public profile of the owner",
+            "additionalProperties": true
+          },
+          "creator": {
+            "type": "object",
+            "description": "Public profile of the creator",
+            "additionalProperties": true
+          },
+          "reviewBy": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "verifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "verifiedById": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "rank": {
+            "type": "integer"
+          },
+          "inheritanceId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The item's inheritance record, which holds its chain up to the project and workspace."
+          },
+          "sourceAssetId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Set on an item that wraps a file of the project. Its text, if it has any, mirrors that file and cannot be edited."
+          },
+          "primaryDocument": {
+            "type": "string",
+            "enum": [
+              "file",
+              "text"
+            ],
+            "description": "On an item that wraps a file: which of its two renditions the item is for its readers, the\nfile itself or the text read from it. The other is secondary. `text` needs the item to have text.\n"
+          },
+          "discussionEnabled": {
+            "type": "boolean",
+            "description": "On an item that wraps a file: whether the original file is discussed in Knowledge. Making the\ntext primary turns this off unless the same update keeps it on; making the file primary turns it on.\n"
+          },
+          "textConverter": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "pdftotext",
+              "markdown",
+              "tagged",
+              "layout"
+            ],
+            "description": "On an item that wraps a file: what its text was read from the file with. `pdftotext` is the\nplain extracted text; the others are the sources of a Markdown rendition.\n"
+          },
+          "chats": {
+            "type": "object",
+            "nullable": true,
+            "description": "The item's own discussions, one chat id per side, once each has been opened.",
+            "properties": {
+              "creator": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          "sourceDetachedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the source asset was deleted. The item keeps its last text."
+          },
+          "sourceAsset": {
+            "type": "object",
+            "nullable": true,
+            "description": "The source asset's name, for a promoted item whose asset still exists.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "markdown": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/KnowledgeMarkdownReport"
+                  }
+                ],
+                "nullable": true,
+                "description": "The file's Markdown rendition report, when the document pipeline wrote one."
+              }
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "KnowledgeMarkdownReport": {
+        "type": "object",
+        "description": "How the document pipeline rendered a document as Markdown, and how far to trust it.\n",
+        "properties": {
+          "grade": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "none"
+            ],
+            "description": "`high`: read it instead of the file. `medium`: readable, check it against the file.\n`low`: a rough transcription. `none`: the document has no text.\n"
+          },
+          "source": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "markdown",
+              "tagged",
+              "layout"
+            ],
+            "description": "What it was made from: the upload's own Markdown, a tagged PDF's structure tree, or\nparagraphs guessed from the page layout.\n"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "untagged",
+                "unusableStructure",
+                "partialStructure",
+                "columnsSuspected",
+                "tablesSimplified",
+                "figuresOmitted",
+                "truncated",
+                "noText"
+              ]
+            }
+          },
+          "chars": {
+            "type": "integer"
+          },
+          "headings": {
+            "type": "integer"
+          },
+          "tables": {
+            "type": "integer"
+          },
+          "figures": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        }
+      },
       "AddOrRemoveRoleRequest": {
         "type": "object",
         "required": [
@@ -32985,7 +34000,8 @@
             "enum": [
               "asset",
               "chatMessage",
-              "task"
+              "task",
+              "knowledgeItem"
             ]
           },
           "title": {
@@ -33037,6 +34053,9 @@
               },
               {
                 "$ref": "#/components/schemas/Task"
+              },
+              {
+                "$ref": "#/components/schemas/KnowledgeItemSummary"
               }
             ]
           }
@@ -34157,6 +35176,7 @@
           "aiAssistEnabled",
           "aiAssistFollowUpWindow",
           "aiTaskGenerationEnabled",
+          "aiTaskGenerationCheckDuplicates",
           "aiConvoSummaryEnabled",
           "aiConvoAutoSummaryEnabled",
           "aiImageRevisionEnabled",
@@ -34643,7 +35663,10 @@
             "type": "string",
             "enum": [
               "chat",
-              "chatMessage"
+              "chatMessage",
+              "asset",
+              "folder",
+              "knowledgeItem"
             ]
           },
           "creatorId": {
@@ -34688,7 +35711,7 @@
               "asset": {
                 "type": "object",
                 "nullable": true,
-                "description": "Populated when chat.topicType is 'asset'",
+                "description": "Populated when chat.topicType is 'asset', or resourceType is 'asset'",
                 "properties": {
                   "id": {
                     "type": "string",
@@ -34705,6 +35728,58 @@
                     "items": {
                       "type": "object"
                     }
+                  }
+                }
+              },
+              "folder": {
+                "type": "object",
+                "nullable": true,
+                "description": "Populated when resourceType is 'folder'",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "color": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "visibility": {
+                    "type": "string"
+                  }
+                }
+              },
+              "knowledgeItem": {
+                "type": "object",
+                "nullable": true,
+                "description": "Populated when resourceType is 'knowledgeItem'",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "visibility": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
                   }
                 }
               },
@@ -35385,7 +36460,7 @@
         }
       },
       "CapabilityNotAvailable": {
-        "description": "Returned by `requireCapability(...)`-gated routes when the\nworkspace's plan does not include the capability or the\nper-capability opt-in setting (`aiAddOnEnabled`, `boardsEnabled`,\n`convosEnabled`) is off. Distinct from `Forbidden` because the\ncaller's user-level permission is fine — what's missing is the\nworkspace-level entitlement.\n",
+        "description": "Returned by `requireCapability(...)`-gated routes when the\nworkspace's plan does not include the capability or the\nper-capability opt-in setting (`aiAddOnEnabled`, `boardsEnabled`,\n`convosEnabled`, `knowledgeEnabled`) is off. Distinct from `Forbidden` because the\ncaller's user-level permission is fine — what's missing is the\nworkspace-level entitlement.\n",
         "content": {
           "application/json": {
             "schema": {
@@ -35605,6 +36680,8 @@
               "projects:write": "Create and update projects, submissions, and public collections.",
               "workspaces:read": "Read workspace metadata and own memberships.",
               "workspaces:write": "Update workspace settings and metadata. Does not add or remove members.",
+              "knowledge:read": "Read knowledge items, including the instructions written for AI.",
+              "knowledge:write": "Create, edit, verify, and delete knowledge items.",
               "convos:read": "Read calls, participants, and recordings.",
               "convos:write": "Start, join, and end calls, and manage recordings.",
               "notifications:read": "List notifications and unread counts.",
@@ -36743,7 +37820,7 @@
     },
     {
       "name": "Task Relations",
-      "description": "\"Related To\" links between board tasks and chats / chat messages. Every route requires the workspace `boards` capability (403 `capabilityNotAvailable` otherwise) and an active workspace subscription.\n"
+      "description": "\"Related To\" links between board tasks and chats, chat messages, assets, folders and knowledge items. Every route requires the workspace `boards` capability (403 `capabilityNotAvailable` otherwise) and an active workspace subscription.\n"
     },
     {
       "name": "Tasks",

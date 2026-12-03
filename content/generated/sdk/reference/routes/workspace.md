@@ -12,10 +12,12 @@
 
 #### Properties
 
-| Property | Type |
-| ------ | ------ |
-| <a id="description"></a> `description?` | `string` |
-| <a id="name"></a> `name` | `string` |
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="color"></a> `color?` | `string` | One of the approved colours (`Config.colors.approvedColors`). |
+| <a id="description"></a> `description?` | `string` | - |
+| <a id="name"></a> `name` | `string` | - |
+| <a id="plan"></a> `plan?` | `"try"` | `try`: only on the free Try plan (once per account); refused with `tryNotAvailable` otherwise. |
 
 ***
 
@@ -64,6 +66,7 @@ function default(client): {
   getWorkspace: Promise<any>;
   listProjects: Promise<any[]>;
   listWorkspaces: Promise<any[]>;
+  markOnboarded: Promise<any>;
   updateIcon: Promise<any>;
   updateLogo: Promise<any>;
   updateSetting: Promise<any>;
@@ -92,6 +95,7 @@ An object containing the workspace methods.
 | `getWorkspace()` | (`workspaceId`) => `Promise`\<`any`\> | Retrieves a specific workspace by its ID. Requires authentication. |
 | `listProjects()` | (`workspaceId`) => `Promise`\<`any`[]\> | List the projects inside a workspace that the calling user has access to. |
 | `listWorkspaces()` | (`sortParams?`) => `Promise`\<`any`[]\> | Lists all workspaces the authenticated user has access to. Requires authentication. |
+| `markOnboarded()` | (`workspaceId`) => `Promise`\<`any`\> | Record that the workspace's owner has been through first-run onboarding (create the first project, Getting Started), so it isn't run again. Idempotent. Returns the workspace with `onboardedAt` set. |
 | `updateIcon()` | (`workspaceId`, `fileData`) => `Promise`\<`any`\> | Request signed URL data to replace the workspace icon. Same upload shape as `createIcon`. |
 | `updateLogo()` | (`workspaceId`, `fileData`) => `Promise`\<`any`\> | Request signed URL data to replace the workspace logo. Same upload shape as `createLogo`; existing logo is replaced once `completeUpload` lands. |
 | `updateSetting()` | ( `workspaceId`, `settingName`, `value` ) => `Promise`\<`any`\> | Toggle a single workspace boolean setting (e.g. an `enableX` feature flag). |

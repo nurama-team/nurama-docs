@@ -71,6 +71,7 @@
 
 ```ts
 function default(client): {
+  acceptTerms: Promise<User>;
   createAvatar: Promise<any>;
   deleteCurrentUser: Promise<void>;
   getSelf: Promise<PublicUser>;
@@ -100,6 +101,7 @@ An object containing the user-related methods.
 
 | Name | Type | Description |
 | ------ | ------ | ------ |
+| `acceptTerms()` | (`version`) => `Promise`\<`User`\> | Accept the current Terms of Service and Privacy Policy. Only the current version (`Config.terms.version`) is accepted; an older one fails with `termsVersionOutdated`. Returns the updated user. |
 | `createAvatar()` | (`fileData`) => `Promise`\<`any`\> | Creates a new avatar for the user. |
 | `deleteCurrentUser()` | () => `Promise`\<`void`\> | Deletes the current user. Requires authentication. |
 | `getSelf()` | () => `Promise`\<`PublicUser`\> | Retrieves the current user's profile. Requires authentication. **Throws** If no user ID is found in the token. |

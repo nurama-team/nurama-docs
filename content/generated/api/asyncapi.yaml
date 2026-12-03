@@ -84,6 +84,7 @@ channels:
           - submission
           - task
           - presentation
+          - canvas
         description: Type of the resource whose events to receive.
       resourceId:
         description: UUID (or legacy 24-character hex id) of the resource.
@@ -380,6 +381,10 @@ channels:
         $ref: '#/components/messages/boardFollow'
       boardUnfollow:
         $ref: '#/components/messages/boardUnfollow'
+      knowledgeItemUpdate:
+        $ref: '#/components/messages/knowledgeItemUpdate'
+      knowledgeItemRelease:
+        $ref: '#/components/messages/knowledgeItemRelease'
       tokenEvent:
         $ref: '#/components/messages/tokenEvent'
       ws-probe:
@@ -685,6 +690,10 @@ channels:
         $ref: '#/components/messages/boardFollow'
       boardUnfollow:
         $ref: '#/components/messages/boardUnfollow'
+      knowledgeItemUpdate:
+        $ref: '#/components/messages/knowledgeItemUpdate'
+      knowledgeItemRelease:
+        $ref: '#/components/messages/knowledgeItemRelease'
   collab:
     address: /chat/{resourceId}
     title: Collab session namespace
@@ -939,6 +948,8 @@ operations:
       - $ref: '#/channels/resource/messages/boardTaskRelationRemove'
       - $ref: '#/channels/resource/messages/boardFollow'
       - $ref: '#/channels/resource/messages/boardUnfollow'
+      - $ref: '#/channels/resource/messages/knowledgeItemUpdate'
+      - $ref: '#/channels/resource/messages/knowledgeItemRelease'
     x-socket-event: notification
   receive-public-notification:
     action: receive
@@ -1096,6 +1107,8 @@ operations:
       - $ref: '#/channels/public/messages/boardTaskRelationRemove'
       - $ref: '#/channels/public/messages/boardFollow'
       - $ref: '#/channels/public/messages/boardUnfollow'
+      - $ref: '#/channels/public/messages/knowledgeItemUpdate'
+      - $ref: '#/channels/public/messages/knowledgeItemRelease'
     x-socket-event: notification
   receive-tokenEvent:
     action: receive
@@ -11102,6 +11115,109 @@ components:
       x-notification-tokens:
         - projectId
         - boardId
+    knowledgeItemUpdate:
+      name: knowledgeItemUpdate
+      title: knowledgeItemUpdate
+      summary: >-
+        Sent to a knowledge item's followers when someone else changes it. Sent once per run of changes, not once per
+        save.
+      description: >-
+        Sent to a knowledge item's followers when someone else changes it. Sent once per run of changes, not once per
+        save.
+
+
+        Payload for the knowledgeItemUpdate event.
+
+
+        Delivered as the `notification` socket event with `type` set to `knowledgeItemUpdate`.
+      payload:
+        description: >-
+          Sent to a knowledge item's followers when someone else changes it. Sent once per run of changes, not once per
+          save.
+        allOf:
+          - $ref: '#/components/schemas/BaseNotificationEvent'
+          - type: object
+            properties:
+              tokens:
+                type: object
+                properties:
+                  item:
+                    type: object
+                    description: The knowledge item. resourceId is its id.
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      title:
+                        type: string
+                      projectId:
+                        type: string
+                        format: uuid
+                        nullable: true
+                        description: The item's project. Null for one of the workspace's own items.
+                      workspaceId:
+                        type: string
+                        format: uuid
+                required:
+                  - item
+      x-notification-tokens:
+        - item
+    knowledgeItemRelease:
+      name: knowledgeItemRelease
+      title: knowledgeItemRelease
+      summary: Sent to a knowledge item's followers when it is released.
+      description: |-
+        Sent to a knowledge item's followers when it is released.
+
+        Payload for the knowledgeItemRelease event.
+
+        Delivered as the `notification` socket event with `type` set to `knowledgeItemRelease`.
+      payload:
+        description: Sent to a knowledge item's followers when it is released.
+        allOf:
+          - $ref: '#/components/schemas/BaseNotificationEvent'
+          - type: object
+            properties:
+              tokens:
+                type: object
+                properties:
+                  item:
+                    type: object
+                    description: The knowledge item. resourceId is its id.
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      title:
+                        type: string
+                      projectId:
+                        type: string
+                        format: uuid
+                        nullable: true
+                        description: The item's project. Null for one of the workspace's own items.
+                      workspaceId:
+                        type: string
+                        format: uuid
+                  release:
+                    type: object
+                    description: The release that was made.
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      number:
+                        type: integer
+                        description: 1, 2, 3 and so on within the item.
+                      note:
+                        type: string
+                        nullable: true
+                        description: What the release is, in the releaser's words.
+                required:
+                  - item
+                  - release
+      x-notification-tokens:
+        - item
+        - release
     notification:
       name: notification
       title: notification

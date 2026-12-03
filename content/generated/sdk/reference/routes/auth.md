@@ -79,10 +79,12 @@
 
 | Property | Type | Description | Inherited from |
 | ------ | ------ | ------ | ------ |
+| <a id="acceptedterms"></a> `acceptedTerms` | `true` | The sign-up form's terms checkbox. Required: the API refuses a registration without it. | - |
 | <a id="email"></a> `email` | `string` | The email address of the user. **Format** email | `Pick.email` |
 | <a id="firstname"></a> `firstName` | `string` | The first name of the user. **Min Length** 3 **Max Length** 35 | `Pick.firstName` |
 | <a id="lastname"></a> `lastName` | `string` | The last name of the user. **Max Length** 35 | `Pick.lastName` |
 | <a id="password-1"></a> `password` | `string` | - | - |
+| <a id="termsversion"></a> `termsVersion?` | `string` | The version of the terms the form showed (`Config.terms.version`). Any other than the current one is refused with `termsVersionOutdated`. | - |
 
 ***
 

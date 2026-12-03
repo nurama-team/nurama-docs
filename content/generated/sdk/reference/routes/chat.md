@@ -106,6 +106,7 @@ caller uses to PUT the bytes, or a per-file failure (`status: 'fail'` with `erro
 | <a id="attachments"></a> `attachments?` | ( \| [`FileAttachmentData`](#fileattachmentdata) \| [`ScratchAttachmentRef`](#scratchattachmentref))[] | - | [`CreateMessageData`](#createmessagedata).[`attachments`](#attachments-1) |
 | <a id="content"></a> `content?` | `string` | - | [`CreateMessageData`](#createmessagedata).[`content`](#content-1) |
 | <a id="foldermentions"></a> `folderMentions?` | `string`[] | - | [`CreateMessageData`](#createmessagedata).[`folderMentions`](#foldermentions-1) |
+| <a id="knowledgementions"></a> `knowledgeMentions?` | `string`[] | Knowledge item ids mentioned with `{{knowledgeMention:itemId}}` tokens | [`CreateMessageData`](#createmessagedata).[`knowledgeMentions`](#knowledgementions-1) |
 | <a id="linkpreviews"></a> `linkPreviews?` | `LinkPreview`[] | - | [`CreateMessageData`](#createmessagedata).[`linkPreviews`](#linkpreviews-1) |
 | <a id="mentions"></a> `mentions?` | `string`[] | - | [`CreateMessageData`](#createmessagedata).[`mentions`](#mentions-1) |
 | <a id="pagecontext"></a> `pageContext?` | \{ `pageTitle?`: `string`; `path?`: `string`; `visibleAssetIds?`: `string`[]; \} | AI-chat only. Sent on the regular chat endpoint when the target chat is an AI topic so the orchestrator gets the page snapshot the user was looking at. Regular chats ignore this field. | [`CreateMessageData`](#createmessagedata).[`pageContext`](#pagecontext-1) |
@@ -165,6 +166,7 @@ caller uses to PUT the bytes, or a per-file failure (`status: 'fail'` with `erro
 | <a id="attachments-1"></a> `attachments?` | ( \| [`FileAttachmentData`](#fileattachmentdata) \| [`ScratchAttachmentRef`](#scratchattachmentref))[] | - |
 | <a id="content-1"></a> `content?` | `string` | - |
 | <a id="foldermentions-1"></a> `folderMentions?` | `string`[] | - |
+| <a id="knowledgementions-1"></a> `knowledgeMentions?` | `string`[] | Knowledge item ids mentioned with `{{knowledgeMention:itemId}}` tokens |
 | <a id="linkpreviews-1"></a> `linkPreviews?` | `LinkPreview`[] | - |
 | <a id="mentions-1"></a> `mentions?` | `string`[] | - |
 | <a id="pagecontext-1"></a> `pageContext?` | \{ `pageTitle?`: `string`; `path?`: `string`; `visibleAssetIds?`: `string`[]; \} | AI-chat only. Sent on the regular chat endpoint when the target chat is an AI topic so the orchestrator gets the page snapshot the user was looking at. Regular chats ignore this field. |
@@ -368,9 +370,9 @@ caller uses to PUT the bytes, or a per-file failure (`status: 'fail'` with `erro
 | <a id="includecounts"></a> `includeCounts?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCounts`](#includecounts-9) |
 | <a id="includecursorrecord"></a> `includeCursorRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCursorRecord`](#includecursorrecord-9) |
 | <a id="includestartatrecord"></a> `includeStartAtRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeStartAtRecord`](#includestartatrecord-9) |
-| <a id="limit"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-9) |
+| <a id="limit"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-10) |
 | <a id="namesearch"></a> `nameSearch?` | `string` | - |
-| <a id="page"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-9) |
+| <a id="page"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-10) |
 | <a id="paginate"></a> `paginate?` | `"cursor"` \| `"index"` | [`PaginationParams`](#paginationparams).[`paginate`](#paginate-9) |
 | <a id="paginatereverse"></a> `paginateReverse?` | `boolean` | [`PaginationParams`](#paginationparams).[`paginateReverse`](#paginatereverse-9) |
 | <a id="sort-2"></a> `sort?` | `Record`\<`string`, `-1` \| `1`\> | [`SortParams`](#sortparams).[`sort`](#sort-12) |
@@ -392,13 +394,27 @@ caller uses to PUT the bytes, or a per-file failure (`status: 'fail'` with `erro
 | <a id="includecounts-1"></a> `includeCounts?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCounts`](#includecounts-9) |
 | <a id="includecursorrecord-1"></a> `includeCursorRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCursorRecord`](#includecursorrecord-9) |
 | <a id="includestartatrecord-1"></a> `includeStartAtRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeStartAtRecord`](#includestartatrecord-9) |
-| <a id="limit-1"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-9) |
+| <a id="limit-1"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-10) |
 | <a id="namesearch-1"></a> `nameSearch?` | `string` | - |
-| <a id="page-1"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-9) |
+| <a id="page-1"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-10) |
 | <a id="paginate-1"></a> `paginate?` | `"cursor"` \| `"index"` | [`PaginationParams`](#paginationparams).[`paginate`](#paginate-9) |
 | <a id="paginatereverse-1"></a> `paginateReverse?` | `boolean` | [`PaginationParams`](#paginationparams).[`paginateReverse`](#paginatereverse-9) |
 | <a id="sort-3"></a> `sort?` | `Record`\<`string`, `-1` \| `1`\> | [`SortParams`](#sortparams).[`sort`](#sort-12) |
 | <a id="startat-1"></a> `startAt?` | `string` | [`PaginationParams`](#paginationparams).[`startAt`](#startat-9) |
+
+***
+
+### GetMentionableKnowledgeParams
+
+Query parameters for `getMentionableKnowledge`.
+
+#### Properties
+
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="limit-2"></a> `limit?` | `number` | Max 100. Defaults to 20. |
+| <a id="namesearch-2"></a> `nameSearch?` | `string` | Case-insensitive partial match on the title |
+| <a id="page-2"></a> `page?` | `number` | - |
 
 ***
 
@@ -416,9 +432,9 @@ caller uses to PUT the bytes, or a per-file failure (`status: 'fail'` with `erro
 | <a id="includecounts-2"></a> `includeCounts?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCounts`](#includecounts-9) |
 | <a id="includecursorrecord-2"></a> `includeCursorRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCursorRecord`](#includecursorrecord-9) |
 | <a id="includestartatrecord-2"></a> `includeStartAtRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeStartAtRecord`](#includestartatrecord-9) |
-| <a id="limit-2"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-9) |
-| <a id="namesearch-2"></a> `nameSearch?` | `string` | - |
-| <a id="page-2"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-9) |
+| <a id="limit-3"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-10) |
+| <a id="namesearch-3"></a> `nameSearch?` | `string` | - |
+| <a id="page-3"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-10) |
 | <a id="paginate-2"></a> `paginate?` | `"cursor"` \| `"index"` | [`PaginationParams`](#paginationparams).[`paginate`](#paginate-9) |
 | <a id="paginatereverse-2"></a> `paginateReverse?` | `boolean` | [`PaginationParams`](#paginationparams).[`paginateReverse`](#paginatereverse-9) |
 | <a id="sort-4"></a> `sort?` | `Record`\<`string`, `-1` \| `1`\> | [`SortParams`](#sortparams).[`sort`](#sort-12) |
@@ -440,9 +456,9 @@ caller uses to PUT the bytes, or a per-file failure (`status: 'fail'` with `erro
 | <a id="includecounts-3"></a> `includeCounts?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCounts`](#includecounts-9) |
 | <a id="includecursorrecord-3"></a> `includeCursorRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCursorRecord`](#includecursorrecord-9) |
 | <a id="includestartatrecord-3"></a> `includeStartAtRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeStartAtRecord`](#includestartatrecord-9) |
-| <a id="limit-3"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-9) |
-| <a id="namesearch-3"></a> `nameSearch?` | `string` | - |
-| <a id="page-3"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-9) |
+| <a id="limit-4"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-10) |
+| <a id="namesearch-4"></a> `nameSearch?` | `string` | - |
+| <a id="page-4"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-10) |
 | <a id="paginate-3"></a> `paginate?` | `"cursor"` \| `"index"` | [`PaginationParams`](#paginationparams).[`paginate`](#paginate-9) |
 | <a id="paginatereverse-3"></a> `paginateReverse?` | `boolean` | [`PaginationParams`](#paginationparams).[`paginateReverse`](#paginatereverse-9) |
 | <a id="sort-5"></a> `sort?` | `Record`\<`string`, `-1` \| `1`\> | [`SortParams`](#sortparams).[`sort`](#sort-12) |
@@ -464,9 +480,9 @@ caller uses to PUT the bytes, or a per-file failure (`status: 'fail'` with `erro
 | <a id="includecounts-4"></a> `includeCounts?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCounts`](#includecounts-9) |
 | <a id="includecursorrecord-4"></a> `includeCursorRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCursorRecord`](#includecursorrecord-9) |
 | <a id="includestartatrecord-4"></a> `includeStartAtRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeStartAtRecord`](#includestartatrecord-9) |
-| <a id="limit-4"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-9) |
-| <a id="namesearch-4"></a> `nameSearch?` | `string` | - |
-| <a id="page-4"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-9) |
+| <a id="limit-5"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-10) |
+| <a id="namesearch-5"></a> `nameSearch?` | `string` | - |
+| <a id="page-5"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-10) |
 | <a id="paginate-4"></a> `paginate?` | `"cursor"` \| `"index"` | [`PaginationParams`](#paginationparams).[`paginate`](#paginate-9) |
 | <a id="paginatereverse-4"></a> `paginateReverse?` | `boolean` | [`PaginationParams`](#paginationparams).[`paginateReverse`](#paginatereverse-9) |
 | <a id="sort-6"></a> `sort?` | `Record`\<`string`, `-1` \| `1`\> | [`SortParams`](#sortparams).[`sort`](#sort-12) |
@@ -512,8 +528,8 @@ caller uses to PUT the bytes, or a per-file failure (`status: 'fail'` with `erro
 | <a id="includecursorrecord-5"></a> `includeCursorRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCursorRecord`](#includecursorrecord-9) |
 | <a id="includestartatrecord-5"></a> `includeStartAtRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeStartAtRecord`](#includestartatrecord-9) |
 | <a id="isconvomessage"></a> `isConvoMessage?` | `boolean` | - |
-| <a id="limit-5"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-9) |
-| <a id="page-5"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-9) |
+| <a id="limit-6"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-10) |
+| <a id="page-6"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-10) |
 | <a id="paginate-5"></a> `paginate?` | `"cursor"` \| `"index"` | [`PaginationParams`](#paginationparams).[`paginate`](#paginate-9) |
 | <a id="paginatereverse-5"></a> `paginateReverse?` | `boolean` | [`PaginationParams`](#paginationparams).[`paginateReverse`](#paginatereverse-9) |
 | <a id="replies-3"></a> `replies?` | `number` | - |
@@ -542,8 +558,8 @@ caller uses to PUT the bytes, or a per-file failure (`status: 'fail'` with `erro
 | <a id="includecounts-6"></a> `includeCounts?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCounts`](#includecounts-9) |
 | <a id="includecursorrecord-6"></a> `includeCursorRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCursorRecord`](#includecursorrecord-9) |
 | <a id="includestartatrecord-6"></a> `includeStartAtRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeStartAtRecord`](#includestartatrecord-9) |
-| <a id="limit-6"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-9) |
-| <a id="page-6"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-9) |
+| <a id="limit-7"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-10) |
+| <a id="page-7"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-10) |
 | <a id="paginate-6"></a> `paginate?` | `"cursor"` \| `"index"` | [`PaginationParams`](#paginationparams).[`paginate`](#paginate-9) |
 | <a id="paginatereverse-6"></a> `paginateReverse?` | `boolean` | [`PaginationParams`](#paginationparams).[`paginateReverse`](#paginatereverse-9) |
 | <a id="sort-9"></a> `sort?` | `Record`\<`string`, `-1` \| `1`\> | [`SortParams`](#sortparams).[`sort`](#sort-12) |
@@ -569,9 +585,9 @@ caller uses to PUT the bytes, or a per-file failure (`status: 'fail'` with `erro
 | <a id="includecounts-7"></a> `includeCounts?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCounts`](#includecounts-9) |
 | <a id="includecursorrecord-7"></a> `includeCursorRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCursorRecord`](#includecursorrecord-9) |
 | <a id="includestartatrecord-7"></a> `includeStartAtRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeStartAtRecord`](#includestartatrecord-9) |
-| <a id="limit-7"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-9) |
+| <a id="limit-8"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-10) |
 | <a id="membersearch"></a> `memberSearch?` | `string` | - |
-| <a id="page-7"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-9) |
+| <a id="page-8"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-10) |
 | <a id="paginate-7"></a> `paginate?` | `"cursor"` \| `"index"` | [`PaginationParams`](#paginationparams).[`paginate`](#paginate-9) |
 | <a id="paginatereverse-7"></a> `paginateReverse?` | `boolean` | [`PaginationParams`](#paginationparams).[`paginateReverse`](#paginatereverse-9) |
 | <a id="recentmessages"></a> `recentMessages?` | `number` | - |
@@ -601,8 +617,8 @@ caller uses to PUT the bytes, or a per-file failure (`status: 'fail'` with `erro
 | <a id="includecounts-8"></a> `includeCounts?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCounts`](#includecounts-9) |
 | <a id="includecursorrecord-8"></a> `includeCursorRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCursorRecord`](#includecursorrecord-9) |
 | <a id="includestartatrecord-8"></a> `includeStartAtRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeStartAtRecord`](#includestartatrecord-9) |
-| <a id="limit-8"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-9) |
-| <a id="page-8"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-9) |
+| <a id="limit-9"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-10) |
+| <a id="page-9"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-10) |
 | <a id="paginate-8"></a> `paginate?` | `"cursor"` \| `"index"` | [`PaginationParams`](#paginationparams).[`paginate`](#paginate-9) |
 | <a id="paginatereverse-8"></a> `paginateReverse?` | `boolean` | [`PaginationParams`](#paginationparams).[`paginateReverse`](#paginatereverse-9) |
 | <a id="sort-11"></a> `sort?` | `Record`\<`string`, `-1` \| `1`\> | [`SortParams`](#sortparams).[`sort`](#sort-12) |
@@ -647,6 +663,26 @@ Unread state for one member chat, as returned by `getMemberChatReadStates`.
 
 ***
 
+### MentionableKnowledgeItem
+
+Mentionable knowledge item returned by `getMentionableKnowledge`.
+
+#### Properties
+
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="id-2"></a> `id` | `string` | - |
+| <a id="knowledgeclass"></a> `knowledgeClass` | `"instruction"` \| `"reference"` | - |
+| <a id="projectid"></a> `projectId` | `string` \| `null` | Null for an item that belongs to the workspace itself |
+| <a id="scope"></a> `scope` | `"project"` \| `"workspace"` | - |
+| <a id="slug"></a> `slug` | `string` | - |
+| <a id="status-1"></a> `status` | `"verified"` \| `"needsReview"` | - |
+| <a id="summary"></a> `summary` | `string` | The opening of the item's text, up to 200 characters |
+| <a id="title"></a> `title` | `string` | - |
+| <a id="visibility-2"></a> `visibility` | `string`[] | - |
+
+***
+
 ### MentionablePublic
 
 Mentionable public collection entry returned by
@@ -662,9 +698,9 @@ used in the `publicMention:<token>` message-token payload.
 | <a id="creator"></a> `creator` | \| \{ `displayName?`: `string`; `firstName?`: `string`; `id`: `string`; `lastName?`: `string`; \} \| `null` |
 | <a id="description"></a> `description` | `string` \| `null` |
 | <a id="expiresat"></a> `expiresAt` | `string` \| `null` |
-| <a id="id-2"></a> `id` | `string` |
-| <a id="status-1"></a> `status` | `string` |
-| <a id="title"></a> `title` | `string` |
+| <a id="id-3"></a> `id` | `string` |
+| <a id="status-2"></a> `status` | `string` |
+| <a id="title-1"></a> `title` | `string` |
 | <a id="token"></a> `token` | `string` |
 
 ***
@@ -682,10 +718,10 @@ Mentionable submission entry returned by
 | <a id="chatid-3"></a> `chatId` | `string` |
 | <a id="creator-1"></a> `creator` | \| \{ `displayName?`: `string`; `firstName?`: `string`; `id`: `string`; `lastName?`: `string`; \} \| `null` |
 | <a id="description-1"></a> `description` | `string` \| `null` |
-| <a id="id-3"></a> `id` | `string` |
+| <a id="id-4"></a> `id` | `string` |
 | <a id="lastmessageat-1"></a> `lastMessageAt` | `string` \| `null` |
 | <a id="publishedat"></a> `publishedAt` | `string` |
-| <a id="status-2"></a> `status` | `string` |
+| <a id="status-3"></a> `status` | `string` |
 | <a id="subject-2"></a> `subject` | `string` |
 | <a id="totalmessages"></a> `totalMessages` | `number` |
 | <a id="version"></a> `version` | `string` \| `null` |
@@ -906,8 +942,8 @@ Mentionable submission entry returned by
 | <a id="includecounts-9"></a> `includeCounts?` | `boolean` |
 | <a id="includecursorrecord-9"></a> `includeCursorRecord?` | `boolean` |
 | <a id="includestartatrecord-9"></a> `includeStartAtRecord?` | `boolean` |
-| <a id="limit-9"></a> `limit?` | `number` |
-| <a id="page-9"></a> `page?` | `number` |
+| <a id="limit-10"></a> `limit?` | `number` |
+| <a id="page-10"></a> `page?` | `number` |
 | <a id="paginate-9"></a> `paginate?` | `"cursor"` \| `"index"` |
 | <a id="paginatereverse-9"></a> `paginateReverse?` | `boolean` |
 | <a id="startat-9"></a> `startAt?` | `string` |
@@ -977,18 +1013,19 @@ Mentionable submission entry returned by
 
 #### Properties
 
-| Property | Type |
-| ------ | ------ |
-| <a id="annotations-2"></a> `annotations?` | [`Annotation`](#annotation)[] |
-| <a id="assetmentions-2"></a> `assetMentions?` | `string`[] |
-| <a id="content-3"></a> `content?` | `string` |
-| <a id="foldermentions-2"></a> `folderMentions?` | `string`[] |
-| <a id="linkpreviews-2"></a> `linkPreviews?` | `LinkPreview`[] |
-| <a id="mentions-2"></a> `mentions?` | `string`[] |
-| <a id="publicmentions-2"></a> `publicMentions?` | `string`[] |
-| <a id="quotes-2"></a> `quotes?` | `string`[] |
-| <a id="submissionmentions-2"></a> `submissionMentions?` | `string`[] |
-| <a id="taskmentions-2"></a> `taskMentions?` | `string`[] |
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="annotations-2"></a> `annotations?` | [`Annotation`](#annotation)[] | - |
+| <a id="assetmentions-2"></a> `assetMentions?` | `string`[] | - |
+| <a id="content-3"></a> `content?` | `string` | - |
+| <a id="foldermentions-2"></a> `folderMentions?` | `string`[] | - |
+| <a id="knowledgementions-2"></a> `knowledgeMentions?` | `string`[] | Knowledge item ids mentioned with `{{knowledgeMention:itemId}}` tokens |
+| <a id="linkpreviews-2"></a> `linkPreviews?` | `LinkPreview`[] | - |
+| <a id="mentions-2"></a> `mentions?` | `string`[] | - |
+| <a id="publicmentions-2"></a> `publicMentions?` | `string`[] | - |
+| <a id="quotes-2"></a> `quotes?` | `string`[] | - |
+| <a id="submissionmentions-2"></a> `submissionMentions?` | `string`[] | - |
+| <a id="taskmentions-2"></a> `taskMentions?` | `string`[] | - |
 
 ***
 
@@ -1287,6 +1324,7 @@ function default(client): {
   }>;
   getMentionableAssets: Promise<PaginatedResponse<Asset>>;
   getMentionableFolders: Promise<PaginatedResponse<Folder>>;
+  getMentionableKnowledge: Promise<PaginatedResponse<MentionableKnowledgeItem>>;
   getMentionablePublics: Promise<PaginatedResponse<MentionablePublic>>;
   getMentionableSubmissions: Promise<PaginatedResponse<MentionableSubmission>>;
   getMentionableTasks: Promise<PaginatedResponse<any>>;
@@ -1350,6 +1388,7 @@ An object containing the chat-related methods.
 | `getMemberChatReadStates()` | () => `Promise`\<\{ `results`: [`MemberChatReadState`](#memberchatreadstate)[]; \}\> | Gets unread state for every member chat you belong to — one row per chat, carrying the chat's `lastMessageAt`, your `lastReadAt` and a `hasUnread` flag. Compares timestamps rather than counting, so it costs the same whether you have three chats or three hundred; for a count, read the single-chat endpoint for the chat on screen. |
 | `getMentionableAssets()` | (`chatId`, `params?`) => `Promise`\<[`PaginatedResponse`](#paginatedresponse)\<`Asset`\>\> | Lists the active assets that can be mentioned (`{{assetMention:assetId}}`) in a chat. What is returned depends on the chat: project and asset topic chats return the project's assets at the chat's visibility; project-scoped member chats and submission chats return all of the project's assets; AI chats return the topic project's assets filtered to the caller's own visibility tiers; workspace/social member chats return an empty list. Requires read access to the chat (`canGetChatMentionableAssets`). Defaults to index pagination (`page`, `limit` max 100, sort `{ name: 1 }`); pass `paginate: 'cursor'` for cursor pagination. `startAt` / `includeStartAtRecord` are not accepted here. **Throws** 'chatId is required.' when `chatId` is falsy. |
 | `getMentionableFolders()` | (`chatId`, `params?`) => `Promise`\<[`PaginatedResponse`](#paginatedresponse)\<`Folder`\>\> | Lists the active folders that can be mentioned (`{{folderMention:folderId}}`) in a chat. What is returned depends on the chat: project and asset topic chats return the project's folders at the chat's visibility; project-scoped member chats return all of the project's folders; submission chats return the project's reviewer-visibility folders; AI chats return the topic project's folders filtered to the caller's own visibility tiers; workspace/social member chats return an empty list. Requires read access to the chat (`canGetChatMentionableFolders`). Defaults to index pagination (`page`, `limit` max 100, sort `{ name: 1 }`); pass `paginate: 'cursor'` for cursor pagination. `startAt` / `includeStartAtRecord` are not accepted here. **Throws** 'chatId is required.' when `chatId` is falsy. |
+| `getMentionableKnowledge()` | (`chatId`, `params?`) => `Promise`\<[`PaginatedResponse`](#paginatedresponse)\<[`MentionableKnowledgeItem`](#mentionableknowledgeitem)\>\> | Lists the Knowledge Base items that can be mentioned in a chat (`{{knowledgeMention:itemId}}`): the non-draft items of the chat's project and of its workspace, narrowed in a topic or submission chat to what the chat's audience may read. The project is resolved from the chat exactly as for `getMentionableSubmissions`; chats without a project return an empty page. Knowledge is a dark feature: the API answers 404 `featureNotAvailable` outside its audience. **Throws** 'chatId is required.' when `chatId` is falsy. |
 | `getMentionablePublics()` | (`chatId`, `params?`) => `Promise`\<[`PaginatedResponse`](#paginatedresponse)\<[`MentionablePublic`](#mentionablepublic)\>\> | Lists the active public releases (share links) owned by a chat's project that can be mentioned (`{{publicMention:token}}`). The project is resolved from the chat exactly as for `getMentionableSubmissions`; chats without a project return an empty page. Requires read access to the chat (`canGetChatMentionablePublics`). Index pagination only (`page`, `limit` max 100, sort `{ createdAt: -1 }`, also sortable by `title` and `expires`); cursor-pagination params cause a 400. **Throws** 'chatId is required.' when `chatId` is falsy. |
 | `getMentionableSubmissions()` | (`chatId`, `params?`) => `Promise`\<[`PaginatedResponse`](#paginatedresponse)\<[`MentionableSubmission`](#mentionablesubmission)\>\> | Lists the active submissions in a chat's project that can be mentioned (`{{submissionMention:submissionId}}`). The project is resolved from the chat (project/asset/task topic chats, project-scoped member chats, submission chats and project-scoped AI chats); chats without a project return an empty page. Requires read access to the chat (`canGetChatMentionableSubmissions`). Index pagination only (`page`, `limit` max 100, sort `{ createdAt: -1 }`, also sortable by `subject` and `lastMessageAt`); cursor-pagination params cause a 400. **Throws** 'chatId is required.' when `chatId` is falsy. |
 | `getMentionableTasks()` | (`chatId`, `params?`) => `Promise`\<[`PaginatedResponse`](#paginatedresponse)\<`any`\>\> | Lists the board tasks that can be mentioned (`{{taskMention:taskId}}`) in a chat. Requires the workspace to have the `boards` capability (`capabilityNotAvailable` / 403 otherwise) and read access to the chat (`canGetChatMentionableTasks`). Project, asset and task topic chats return tasks in the project on boards whose visibility includes the chat's; project-scoped member chats return every board task in the project; submission chats return tasks on reviewer-visible boards; workspace/social member chats return an empty list. Legacy tasks without a board are never returned. Defaults to index pagination (`page`, `limit` max 100, sort `{ updatedAt: -1 }`); pass `paginate: 'cursor'` for cursor pagination. **Throws** 'chatId is required.' when `chatId` is falsy. |

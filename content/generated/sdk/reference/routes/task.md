@@ -23,14 +23,15 @@
 
 #### Properties
 
-| Property | Type |
-| ------ | ------ |
-| <a id="clientid"></a> `clientId` | `string` |
-| <a id="error"></a> `error?` | \{ `code`: `string`; `message`: `string`; \} |
-| `error.code` | `string` |
-| `error.message` | `string` |
-| <a id="status"></a> `status` | `"error"` \| `"created"` |
-| <a id="task"></a> `task?` | `Task` |
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="clientid"></a> `clientId` | `string` | - |
+| <a id="error"></a> `error?` | \{ `code`: `string`; `message`: `string`; \} | - |
+| `error.code` | `string` | - |
+| `error.message` | `string` | - |
+| <a id="similartasks"></a> `similarTasks?` | `SimilarTask`[] | Present when `status` is `created`: existing tasks the new one looks like. |
+| <a id="status"></a> `status` | `"error"` \| `"created"` | - |
+| <a id="task"></a> `task?` | `Task` | - |
 
 ***
 

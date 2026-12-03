@@ -28,27 +28,29 @@
 
 #### Properties
 
-| Property | Type |
-| ------ | ------ |
-| <a id="asset"></a> `asset?` | `any` |
-| <a id="chat"></a> `chat?` | \| \{ `chatType`: `string`; `id`: `string`; `publicId?`: `string` \| `null`; `subject?`: `string` \| `null`; `topicId`: `string`; `topicType`: `string`; `visibility`: `string`; \} \| `null` |
-| <a id="createdat"></a> `createdAt` | `string` |
-| <a id="creatorid"></a> `creatorId` | `string` |
-| <a id="id"></a> `id` | `string` |
-| <a id="message"></a> `message?` | \| \{ `assetMentions`: `string`[]; `author`: `any`; `authorId`: `string` \| `null`; `chatId`: `string`; `content`: `string` \| `null`; `createdAt`: `string`; `folderMentions`: `string`[]; `id`: `string`; `mentions`: `string`[]; \} \| `null` |
-| <a id="publiclink"></a> `publicLink?` | \| \{ `id`: `string`; `name`: `string`; \} \| `null` |
-| <a id="relatedby"></a> `relatedBy?` | `any` |
-| <a id="resourceid"></a> `resourceId` | `string` |
-| <a id="resourcetype"></a> `resourceType` | [`RelationResourceType`](#relationresourcetype) |
-| <a id="submission"></a> `submission?` | \| \{ `id`: `string`; `name`: `string`; \} \| `null` |
-| <a id="taskid"></a> `taskId` | `string` |
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="asset"></a> `asset?` | `any` | - |
+| <a id="chat"></a> `chat?` | \| \{ `chatType`: `string`; `id`: `string`; `publicId?`: `string` \| `null`; `subject?`: `string` \| `null`; `topicId`: `string`; `topicType`: `string`; `visibility`: `string`; \} \| `null` | - |
+| <a id="createdat"></a> `createdAt` | `string` | - |
+| <a id="creatorid"></a> `creatorId` | `string` | - |
+| <a id="folder"></a> `folder?` | \| \{ `basePath?`: `string` \| `null`; `color?`: `string` \| `null`; `id`: `string`; `name`: `string`; `slug?`: `string` \| `null`; `visibility?`: `string` \| `null`; \} \| `null` | Populated when resourceType is 'folder'. |
+| <a id="id"></a> `id` | `string` | - |
+| <a id="knowledgeitem"></a> `knowledgeItem?` | \| \{ `id`: `string`; `projectId`: `string` \| `null`; `slug`: `string`; `status`: `string`; `title`: `string`; `visibility`: `string`[]; \} \| `null` | Populated when resourceType is 'knowledgeItem'. |
+| <a id="message"></a> `message?` | \| \{ `assetMentions`: `string`[]; `author`: `any`; `authorId`: `string` \| `null`; `chatId`: `string`; `content`: `string` \| `null`; `createdAt`: `string`; `folderMentions`: `string`[]; `id`: `string`; `mentions`: `string`[]; \} \| `null` | - |
+| <a id="publiclink"></a> `publicLink?` | \| \{ `id`: `string`; `name`: `string`; \} \| `null` | - |
+| <a id="relatedby"></a> `relatedBy?` | `any` | - |
+| <a id="resourceid"></a> `resourceId` | `string` | - |
+| <a id="resourcetype"></a> `resourceType` | [`RelationResourceType`](#relationresourcetype) | - |
+| <a id="submission"></a> `submission?` | \| \{ `id`: `string`; `name`: `string`; \} \| `null` | - |
+| <a id="taskid"></a> `taskId` | `string` | - |
 
 ## Type Aliases
 
 ### RelationResourceType
 
 ```ts
-type RelationResourceType = "chat" | "chatMessage";
+type RelationResourceType = "chat" | "chatMessage" | "asset" | "folder" | "knowledgeItem";
 ```
 
 ## Functions
