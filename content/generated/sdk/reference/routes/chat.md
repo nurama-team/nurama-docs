@@ -513,32 +513,33 @@ Query parameters for `getMentionableKnowledge`.
 
 #### Properties
 
-| Property | Type | Inherited from |
-| ------ | ------ | ------ |
-| <a id="authorid"></a> `authorId?` | `string` | - |
-| <a id="contentsearch"></a> `contentSearch?` | `string` | - |
-| <a id="createdafter-1"></a> `createdAfter?` | `string` \| `number` | [`DateRangeParams`](#daterangeparams).[`createdAfter`](#createdafter) |
-| <a id="createdbefore-1"></a> `createdBefore?` | `string` \| `number` | [`DateRangeParams`](#daterangeparams).[`createdBefore`](#createdbefore) |
-| <a id="cursor-5"></a> `cursor?` | `string` | [`PaginationParams`](#paginationparams).[`cursor`](#cursor-9) |
-| <a id="excludereplies"></a> `excludeReplies?` | `boolean` | - |
-| <a id="hasannotations"></a> `hasAnnotations?` | `boolean` | - |
-| <a id="hasattachments"></a> `hasAttachments?` | `boolean` | - |
-| <a id="highlighted"></a> `highlighted?` | `boolean` | - |
-| <a id="includecounts-5"></a> `includeCounts?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCounts`](#includecounts-9) |
-| <a id="includecursorrecord-5"></a> `includeCursorRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeCursorRecord`](#includecursorrecord-9) |
-| <a id="includestartatrecord-5"></a> `includeStartAtRecord?` | `boolean` | [`PaginationParams`](#paginationparams).[`includeStartAtRecord`](#includestartatrecord-9) |
-| <a id="isconvomessage"></a> `isConvoMessage?` | `boolean` | - |
-| <a id="limit-6"></a> `limit?` | `number` | [`PaginationParams`](#paginationparams).[`limit`](#limit-10) |
-| <a id="page-6"></a> `page?` | `number` | [`PaginationParams`](#paginationparams).[`page`](#page-10) |
-| <a id="paginate-5"></a> `paginate?` | `"cursor"` \| `"index"` | [`PaginationParams`](#paginationparams).[`paginate`](#paginate-9) |
-| <a id="paginatereverse-5"></a> `paginateReverse?` | `boolean` | [`PaginationParams`](#paginationparams).[`paginateReverse`](#paginatereverse-9) |
-| <a id="replies-3"></a> `replies?` | `number` | - |
-| <a id="replylimit"></a> `replyLimit?` | `number` | - |
-| <a id="replysort"></a> `replySort?` | `Record`\<`string`, `-1` \| `1`\> | - |
-| <a id="sort-8"></a> `sort?` | `Record`\<`string`, `-1` \| `1`\> | [`SortParams`](#sortparams).[`sort`](#sort-12) |
-| <a id="startat-5"></a> `startAt?` | `string` | [`PaginationParams`](#paginationparams).[`startAt`](#startat-9) |
-| <a id="type-2"></a> `type?` | `"user"` \| `"system"` | - |
-| <a id="updatedbefore-1"></a> `updatedBefore?` | `string` \| `number` | [`DateRangeParams`](#daterangeparams).[`updatedBefore`](#updatedbefore) |
+| Property | Type | Description | Inherited from |
+| ------ | ------ | ------ | ------ |
+| <a id="authorid"></a> `authorId?` | `string` | - | - |
+| <a id="contentsearch"></a> `contentSearch?` | `string` | - | - |
+| <a id="createdafter-1"></a> `createdAfter?` | `string` \| `number` | - | [`DateRangeParams`](#daterangeparams).[`createdAfter`](#createdafter) |
+| <a id="createdbefore-1"></a> `createdBefore?` | `string` \| `number` | - | [`DateRangeParams`](#daterangeparams).[`createdBefore`](#createdbefore) |
+| <a id="cursor-5"></a> `cursor?` | `string` | - | [`PaginationParams`](#paginationparams).[`cursor`](#cursor-9) |
+| <a id="excludereplies"></a> `excludeReplies?` | `boolean` | - | - |
+| <a id="hasannotations"></a> `hasAnnotations?` | `boolean` | - | - |
+| <a id="hasattachments"></a> `hasAttachments?` | `boolean` | - | - |
+| <a id="hasquotes"></a> `hasQuotes?` | `boolean` | Only messages that quote another message. | - |
+| <a id="highlighted"></a> `highlighted?` | `boolean` | - | - |
+| <a id="includecounts-5"></a> `includeCounts?` | `boolean` | - | [`PaginationParams`](#paginationparams).[`includeCounts`](#includecounts-9) |
+| <a id="includecursorrecord-5"></a> `includeCursorRecord?` | `boolean` | - | [`PaginationParams`](#paginationparams).[`includeCursorRecord`](#includecursorrecord-9) |
+| <a id="includestartatrecord-5"></a> `includeStartAtRecord?` | `boolean` | - | [`PaginationParams`](#paginationparams).[`includeStartAtRecord`](#includestartatrecord-9) |
+| <a id="isconvomessage"></a> `isConvoMessage?` | `boolean` | - | - |
+| <a id="limit-6"></a> `limit?` | `number` | - | [`PaginationParams`](#paginationparams).[`limit`](#limit-10) |
+| <a id="page-6"></a> `page?` | `number` | - | [`PaginationParams`](#paginationparams).[`page`](#page-10) |
+| <a id="paginate-5"></a> `paginate?` | `"cursor"` \| `"index"` | - | [`PaginationParams`](#paginationparams).[`paginate`](#paginate-9) |
+| <a id="paginatereverse-5"></a> `paginateReverse?` | `boolean` | - | [`PaginationParams`](#paginationparams).[`paginateReverse`](#paginatereverse-9) |
+| <a id="replies-3"></a> `replies?` | `number` | - | - |
+| <a id="replylimit"></a> `replyLimit?` | `number` | - | - |
+| <a id="replysort"></a> `replySort?` | `Record`\<`string`, `-1` \| `1`\> | - | - |
+| <a id="sort-8"></a> `sort?` | `Record`\<`string`, `-1` \| `1`\> | - | [`SortParams`](#sortparams).[`sort`](#sort-12) |
+| <a id="startat-5"></a> `startAt?` | `string` | - | [`PaginationParams`](#paginationparams).[`startAt`](#startat-9) |
+| <a id="type-2"></a> `type?` | `"user"` \| `"system"` | - | - |
+| <a id="updatedbefore-1"></a> `updatedBefore?` | `string` \| `number` | - | [`DateRangeParams`](#daterangeparams).[`updatedBefore`](#updatedbefore) |
 
 ***
 

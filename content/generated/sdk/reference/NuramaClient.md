@@ -220,11 +220,13 @@ Creates an instance of NuramaClient.
 | `joinLink.rollJoinLink` | `public` | `Promise`\<`JoinLink`\> | `undefined` | - |
 | `joinLink.updateJoinLink` | `public` | `Promise`\<`JoinLink`\> | `undefined` | - |
 | `joinLink.updateJoinRequestCooldown` | `public` | `Promise`\<`ProjectJoinRequest`\> | `undefined` | - |
-| <a id="knowledge"></a> `knowledge` | `public` | \{ `createItem`: `Promise`\<`KnowledgeItem`\>; `createRelease`: `Promise`\<`KnowledgeItemRelease`\>; `deleteItem`: `Promise`\<`void`\>; `followItem`: `Promise`\<`KnowledgeItem`\>; `getImportPreview`: `Promise`\<`KnowledgeImportPreview`\>; `getItem`: `Promise`\<`KnowledgeItem`\>; `getItemChat`: `Promise`\<`Chat`\>; `getProjectItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `getReleases`: `Promise`\<`KnowledgeItemRelease`[]\>; `getWorkspaceItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `importMarkdown`: `Promise`\<`KnowledgeItem`\>; `promoteAsset`: `Promise`\<`KnowledgeItem`\>; `unfollowItem`: `Promise`\<`KnowledgeItem`\>; `updateItem`: `Promise`\<`KnowledgeItem`\>; \} | `undefined` | - |
+| <a id="knowledge"></a> `knowledge` | `public` | \{ `applyAiText`: `Promise`\<`KnowledgeItem`\>; `createItem`: `Promise`\<`KnowledgeItem`\>; `createRelease`: `Promise`\<`KnowledgeItemRelease`\>; `deleteItem`: `Promise`\<`void`\>; `followItem`: `Promise`\<`KnowledgeItem`\>; `getAiTextEstimate`: `Promise`\<`KnowledgeAiTextEstimate`\>; `getImportPreview`: `Promise`\<`KnowledgeImportPreview`\>; `getItem`: `Promise`\<`KnowledgeItem`\>; `getItemChat`: `Promise`\<`Chat`\>; `getProjectItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `getReleases`: `Promise`\<`KnowledgeItemRelease`[]\>; `getWorkspaceItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `importMarkdown`: `Promise`\<`KnowledgeItem`\>; `promoteAsset`: `Promise`\<`KnowledgeItem`\>; `runAiText`: `Promise`\<`KnowledgeAiTextProposal`\>; `tagItem`: `Promise`\<`KnowledgeItem`\>; `unfollowItem`: `Promise`\<`KnowledgeItem`\>; `untagItem`: `Promise`\<`KnowledgeItem`\>; `updateItem`: `Promise`\<`KnowledgeItem`\>; \} | `undefined` | - |
+| `knowledge.applyAiText` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.createItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.createRelease` | `public` | `Promise`\<`KnowledgeItemRelease`\> | `undefined` | - |
 | `knowledge.deleteItem` | `public` | `Promise`\<`void`\> | `undefined` | - |
 | `knowledge.followItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
+| `knowledge.getAiTextEstimate` | `public` | `Promise`\<`KnowledgeAiTextEstimate`\> | `undefined` | - |
 | `knowledge.getImportPreview` | `public` | `Promise`\<`KnowledgeImportPreview`\> | `undefined` | - |
 | `knowledge.getItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.getItemChat` | `public` | `Promise`\<`Chat`\> | `undefined` | - |
@@ -233,7 +235,10 @@ Creates an instance of NuramaClient.
 | `knowledge.getWorkspaceItems` | `public` | `Promise`\<`KnowledgeItemSummary`[]\> | `undefined` | - |
 | `knowledge.importMarkdown` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.promoteAsset` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
+| `knowledge.runAiText` | `public` | `Promise`\<`KnowledgeAiTextProposal`\> | `undefined` | - |
+| `knowledge.tagItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.unfollowItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
+| `knowledge.untagItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.updateItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | <a id="membership"></a> `membership` | `public` | \{ `addRole`: `Promise`\<`Membership`\>; `deleteMembership`: `Promise`\<`void`\>; `getMyMemberships`: `Promise`\<`Membership`[]\>; `getProjectLastSeen`: `Promise`\<[`GetLastSeenResponse`](routes/membership.md#getlastseenresponse)\>; `getProjectMemberships`: `Promise`\<`MembershipReport`\>; `getProjectMentionableUsers`: `Promise`\<`Mentionable`[]\>; `getWorkspaceLastSeen`: `Promise`\<[`GetLastSeenResponse`](routes/membership.md#getlastseenresponse)\>; `getWorkspaceMemberships`: `Promise`\<`MembershipReport`\>; `leaveResource`: `Promise`\<`void`\>; `removeRole`: `Promise`\<`Membership`\>; \} | `undefined` | - |
 | `membership.addRole` | `public` | `Promise`\<`Membership`\> | `undefined` | - |
@@ -321,11 +326,15 @@ Creates an instance of NuramaClient.
 | `supportTicket.getSupportTicket` | `public` | `Promise`\<[`SupportTicket`](routes/supportTicket.md#supportticket)\> | `undefined` | - |
 | `supportTicket.getSupportTicketScopeOptions` | `public` | `Promise`\<[`SupportTicketScopeOptions`](routes/supportTicket.md#supportticketscopeoptions)\> | `undefined` | - |
 | `supportTicket.listSupportTickets` | `public` | `Promise`\<[`SupportTicketListResponse`](routes/supportTicket.md#supportticketlistresponse)\> | `undefined` | - |
-| <a id="tag"></a> `tag` | `public` | \{ `createTag`: `Promise`\<`Tag`\>; `deleteTag`: `Promise`\<`Tag`\>; `getTags`: `Promise`\<[`Tags`](routes/tag.md#tags)\>; `updateTag`: `Promise`\<`Tag`\>; \} | `undefined` | - |
+| <a id="tag"></a> `tag` | `public` | \{ `createTag`: `Promise`\<`Tag`\>; `createTagGroup`: `Promise`\<`TagGroup`\>; `deleteTag`: `Promise`\<`Tag`\>; `deleteTagGroup`: `Promise`\<`TagGroup`\>; `getTagGroups`: `Promise`\<`TagGroup`[]\>; `getTags`: `Promise`\<[`Tags`](routes/tag.md#tags)\>; `updateTag`: `Promise`\<`Tag`\>; `updateTagGroup`: `Promise`\<`TagGroup`\>; \} | `undefined` | - |
 | `tag.createTag` | `public` | `Promise`\<`Tag`\> | `undefined` | - |
+| `tag.createTagGroup` | `public` | `Promise`\<`TagGroup`\> | `undefined` | - |
 | `tag.deleteTag` | `public` | `Promise`\<`Tag`\> | `undefined` | - |
+| `tag.deleteTagGroup` | `public` | `Promise`\<`TagGroup`\> | `undefined` | - |
+| `tag.getTagGroups` | `public` | `Promise`\<`TagGroup`[]\> | `undefined` | - |
 | `tag.getTags` | `public` | `Promise`\<[`Tags`](routes/tag.md#tags)\> | `undefined` | - |
 | `tag.updateTag` | `public` | `Promise`\<`Tag`\> | `undefined` | - |
+| `tag.updateTagGroup` | `public` | `Promise`\<`TagGroup`\> | `undefined` | - |
 | <a id="task"></a> `task` | `public` | \{ `acknowledgeAllTasks`: `Promise`\<[`AcknowledgeAllTasksResponse`](routes/task.md#acknowledgealltasksresponse)\>; `acknowledgeTask`: `Promise`\<`Task`\>; `bulkCreate`: `Promise`\<[`BulkCreateTasksResponse`](routes/task.md#bulkcreatetasksresponse)\>; `deleteTask`: `Promise`\<`void`\>; `followTask`: `Promise`\<`Task`\>; `getMyTasks`: `Promise`\<[`GetTasksResponse`](routes/task.md#gettasksresponse)\>; `getTaskEvents`: `Promise`\<[`GetTaskEventsResponse`](routes/task.md#gettaskeventsresponse)\>; `getTaskLinks`: `Promise`\<`TaskLink`[]\>; `getUnacknowledgedTaskCount`: `Promise`\<[`UnacknowledgedTaskCountResponse`](routes/task.md#unacknowledgedtaskcountresponse)\>; `linkTask`: `Promise`\<`TaskLink`\>; `tagTask`: `Promise`\<`Task`\>; `unfollowTask`: `Promise`\<`Task`\>; `unlinkTask`: `Promise`\<`void`\>; `untagTask`: `Promise`\<`Task`\>; `updateTaskDetails`: `Promise`\<`Task`\>; `updateTaskStatus`: `Promise`\<`Task`\>; \} | `undefined` | - |
 | `task.acknowledgeAllTasks` | `public` | `Promise`\<[`AcknowledgeAllTasksResponse`](routes/task.md#acknowledgealltasksresponse)\> | `undefined` | - |
 | `task.acknowledgeTask` | `public` | `Promise`\<`Task`\> | `undefined` | - |
@@ -6087,6 +6096,18 @@ Re-exports [SupportTicketScopeOptions](routes/supportTicket.md#supportticketscop
 ### SupportTicketStatus
 
 Re-exports [SupportTicketStatus](routes/supportTicket.md#supportticketstatus-1)
+
+***
+
+### TaskFirstMessage
+
+Re-exports [TaskFirstMessage](routes/board.md#taskfirstmessage)
+
+***
+
+### TaskFirstMessageInput
+
+Re-exports [TaskFirstMessageInput](routes/board.md#taskfirstmessageinput)
 
 ***
 

@@ -2716,6 +2716,7 @@
               "customThumbnail",
               "documentText",
               "documentMarkdown",
+              "documentFigure",
               "storyboard"
             ]
           }
@@ -5963,6 +5964,12 @@
                         "format": "uuid"
                       }
                     }
+                  },
+                  "attachments": {
+                    "$ref": "#/components/schemas/TaskFirstMessageAttachments"
+                  },
+                  "quotes": {
+                    "$ref": "#/components/schemas/TaskFirstMessageQuotes"
                   }
                 }
               }
@@ -5987,6 +5994,9 @@
                           "items": {
                             "$ref": "#/components/schemas/SimilarTask"
                           }
+                        },
+                        "firstMessage": {
+                          "$ref": "#/components/schemas/TaskFirstMessage"
                         }
                       }
                     }
@@ -6605,7 +6615,7 @@
     "/boards/{boardId}/tag": {
       "put": {
         "summary": "Tag a board",
-        "description": "Add a project tag to a board. Idempotent — tagging again has no effect.",
+        "description": "Add a project tag to a board. Idempotent — tagging again has no effect. The tag must be one of the board's project (404 `tagNotFound` otherwise) and its group must be used on boards (400 `tagGroupNotUsedHere`).",
         "tags": [
           "Boards"
         ],
@@ -6666,6 +6676,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Board not found, or the tag is not one of the board's project (`tagNotFound`)"
           }
         },
         "x-required-scope": "tasks:write"
@@ -6933,6 +6946,21 @@
             "explode": true,
             "schema": {
               "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "Return only these tasks (up to 50), e.g. the tasks a description mentions. Tasks the caller may not see are left out.",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "maxItems": 50,
               "items": {
                 "type": "string",
                 "format": "uuid"
@@ -10775,6 +10803,14 @@
               "type": "boolean"
             },
             "description": "Only return messages with (true) or without (false) attachments"
+          },
+          {
+            "name": "hasQuotes",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Only messages that quote another message."
           },
           {
             "name": "hasAnnotations",
@@ -20086,7 +20122,7 @@
       ],
       "patch": {
         "summary": "Update a single project setting",
-        "description": "Updates one key of the project's `settings` JSON column. Mirrors the\nworkspace settings endpoint. Requires `canManageProjectSettings`\n(no subscription check on this route).\n\nAt the project level every setting accepts `null`, meaning \"inherit the\nworkspace's value\". Otherwise the type of `value` depends on `name`:\n\n- `allowAiFeatures`, `aiPolishEnabled`, `aiComposeEnabled`, `aiChatEnabled`,\n  `aiAssistEnabled`, `aiTaskGenerationEnabled`, `aiTaskGenerationCheckDuplicates`,\n  `aiConvoSummaryEnabled`,\n  `aiConvoAutoSummaryEnabled`, `aiImageRevisionEnabled`,\n  `aiPolishAllowReviewer`, `aiComposeAllowReviewer`, `aiChatAllowReviewer`,\n  `aiAssistAllowReviewer`, `aiTaskGenerationAllowReviewer`,\n  `aiImageRevisionAllowReviewer` — boolean.\n- `aiAssistFollowUpWindow` — integer, 0–30.\n- `aiCustomPreprompt`, `aiTaskGenerationPreprompt` — string (may be empty; empty means \"no preprompt\", null means inherit).\n- `aiChatTools`, `aiAssistTools` — object mapping tool names (`^[a-z][a-z0-9_]*$`) to boolean or null.\n- `originalPruning` — an `OriginalPruningPolicy` object, or null to turn automatic\n  pruning off.\n\nA `value` of the wrong type for the setting is a validation error (400).\n",
+        "description": "Updates one key of the project's `settings` JSON column. Mirrors the\nworkspace settings endpoint. Requires `canManageProjectSettings`\n(no subscription check on this route).\n\nAt the project level every setting accepts `null`, meaning \"inherit the\nworkspace's value\". Otherwise the type of `value` depends on `name`:\n\n- `allowAiFeatures`, `aiPolishEnabled`, `aiComposeEnabled`, `aiKnowledgeEnabled`, `aiChatEnabled`,\n  `aiAssistEnabled`, `aiTaskGenerationEnabled`, `aiTaskGenerationCheckDuplicates`,\n  `aiConvoSummaryEnabled`,\n  `aiConvoAutoSummaryEnabled`, `aiImageRevisionEnabled`,\n  `aiPolishAllowReviewer`, `aiComposeAllowReviewer`, `aiChatAllowReviewer`,\n  `aiAssistAllowReviewer`, `aiTaskGenerationAllowReviewer`,\n  `aiImageRevisionAllowReviewer` — boolean.\n- `aiAssistFollowUpWindow` — integer, 0–30.\n- `aiCustomPreprompt`, `aiTaskGenerationPreprompt` — string (may be empty; empty means \"no preprompt\", null means inherit).\n- `aiChatTools`, `aiAssistTools`, `aiKnowledgeTools` — object mapping tool names (`^[a-z][a-z0-9_]*$`) to boolean or null.\n- `originalPruning` — an `OriginalPruningPolicy` object, or null to turn automatic\n  pruning off.\n\nA `value` of the wrong type for the setting is a validation error (400).\n",
         "tags": [
           "Projects"
         ],
@@ -22845,7 +22881,7 @@
     "/tags": {
       "post": {
         "summary": "Create a new tag",
-        "description": "Creates a new project-scoped tag. Tags can then be applied to the project's assets, folders, submissions, boards and tasks via their `/tag` endpoints. Requires `canCreateTag` on `ownerResourceId`. Currently only `ownerResourceType: project` is accepted. Tag names must be unique per owner (400 `tagSlugExists`).",
+        "description": "Creates a tag owned by a project or by a workspace. A project's tags can be applied to that project's assets, folders, submissions, boards and tasks via their `/tag` endpoints; a workspace's tags are a separate list and are not offered in its projects. Requires `canCreateTag` on `ownerResourceId`. A name another tag of the same owner already has is refused (400 `tagSlugExists`, with that tag in `errorData.existing`). A name that only reads like an existing tag of the same owner (case, accents, punctuation, spacing, a plural ending or a typing slip apart) is refused with 409 `tagSimilarExists` and the tags it resembles in `errorData.similar`; send `allowSimilar: true` to create it anyway.",
         "tags": [
           "Tags"
         ],
@@ -22875,9 +22911,10 @@
                   "ownerResourceType": {
                     "type": "string",
                     "enum": [
-                      "project"
+                      "project",
+                      "workspace"
                     ],
-                    "description": "The type of resource that will own this tag (only `project` is supported today)",
+                    "description": "The type of resource that will own this tag",
                     "example": "project"
                   },
                   "ownerResourceId": {
@@ -22935,6 +22972,15 @@
                       "#0277BD"
                     ],
                     "example": "#FF5722"
+                  },
+                  "allowSimilar": {
+                    "type": "boolean",
+                    "description": "Create the tag although one with a similar name exists. Never overrides a name that is taken outright."
+                  },
+                  "groupId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "The tag group to file the tag under. Must be a group of the same owner (400 `tagGroupOwnerMismatch`)."
                   }
                 },
                 "required": [
@@ -23033,6 +23079,37 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
+          "409": {
+            "description": "A tag with a similar name exists. `errorData.similar` lists the tags it resembles; resend with `allowSimilar` to create it anyway.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "similarTag": {
+                    "summary": "A similar tag exists",
+                    "value": {
+                      "type": "tagSimilarExists",
+                      "code": 409,
+                      "message": "A similar tag already exists. Use it, or send allowSimilar to create this one anyway.",
+                      "errorData": {
+                        "similar": [
+                          {
+                            "id": "65af4c7b22ac19c0b1648555",
+                            "name": "Brand Assets",
+                            "color": "#FF5722",
+                            "ownerResourceType": "project",
+                            "ownerResourceId": "65af4c7b22ac19c0b1648241"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "$ref": "#/components/responses/UnknownError"
           }
@@ -23043,7 +23120,7 @@
     "/tags/{ownerResourceType}/{ownerResourceId}": {
       "get": {
         "summary": "Get tags for a resource",
-        "description": "Retrieves all tags owned by a specific resource. Requires `canGetTags` on `ownerResourceId`. Currently only `ownerResourceType: project` is accepted.",
+        "description": "Retrieves all tags owned by a project or a workspace. Each tag carries the `groupId` of the tag group it is filed under, if any. Requires `canGetTags` on `ownerResourceId`.",
         "tags": [
           "Tags"
         ],
@@ -23062,11 +23139,12 @@
             "name": "ownerResourceType",
             "in": "path",
             "required": true,
-            "description": "The type of resource to get tags for (only `project` is supported today)",
+            "description": "The type of resource to get tags for",
             "schema": {
               "type": "string",
               "enum": [
-                "project"
+                "project",
+                "workspace"
               ]
             },
             "example": "project"
@@ -23081,6 +23159,30 @@
               "format": "uuid"
             },
             "example": "65af4c7b22ac19c0b1648241"
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "description": "Only tags whose name contains this text (case-insensitive)",
+            "schema": {
+              "type": "string",
+              "maxLength": 50
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "description": "Field to sort by, ascending. Defaults to `createdAt`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "createdAt",
+                "updatedAt"
+              ]
+            }
           }
         ],
         "responses": {
@@ -23161,7 +23263,7 @@
     "/tags/{tagId}": {
       "put": {
         "summary": "Update a tag",
-        "description": "Updates an existing tag's name and/or color. When the name is changed, the slug is automatically regenerated. Requires `canUpdateTag`.",
+        "description": "Updates an existing tag's name, color and/or group. When the name is changed, the slug is automatically regenerated and the new name is checked like a new tag's: 400 `tagSlugExists` when another tag of the same owner has it, 409 `tagSimilarExists` when it only reads like one (send `allowSimilar: true` to keep it). Requires `canUpdateTag`.",
         "tags": [
           "Tags"
         ],
@@ -23250,6 +23352,16 @@
                       "#0277BD"
                     ],
                     "example": "#2962FF"
+                  },
+                  "allowSimilar": {
+                    "type": "boolean",
+                    "description": "Keep the new name although a tag with a similar one exists."
+                  },
+                  "groupId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true,
+                    "description": "Another tag group of the same owner, or null to take the tag out of its group."
                   }
                 },
                 "minProperties": 1
@@ -23398,6 +23510,347 @@
                       "updatedAt": 1678886400000
                     }
                   }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/UnknownError"
+          }
+        },
+        "x-required-scope": "assets:write"
+      }
+    },
+    "/tags/groups": {
+      "post": {
+        "summary": "Create a tag group",
+        "description": "Creates a tag group: a named set of tags of one kind, such as Status, Client or Format. A group belongs to a project or a workspace, like the tags in it, and is placed after the owner's existing groups. A tag is filed under a group through the tag's own `groupId` (`POST /tags`, `PUT /tags/{tagId}`), and is in one group or none. Requires `canCreateTag` on `ownerResourceId`. Group names are unique per owner (400 `tagGroupNameExists`).",
+        "tags": [
+          "Tags"
+        ],
+        "security": [
+          {
+            "oauth2": [
+              "assets:write"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "example": "Status"
+                  },
+                  "singleTag": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Allow only one of the group's tags on an item. Adding a second then replaces the first."
+                  },
+                  "usedOn": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "asset",
+                        "folder",
+                        "task",
+                        "board",
+                        "submission",
+                        "knowledge"
+                      ]
+                    },
+                    "description": "The kinds of thing the group's tags may be put on. Leave it out, or send an empty array, for everything. Naming every kind is stored as empty."
+                  },
+                  "ownerResourceType": {
+                    "type": "string",
+                    "enum": [
+                      "project",
+                      "workspace"
+                    ],
+                    "example": "project"
+                  },
+                  "ownerResourceId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "65af4c7b22ac19c0b1648241"
+                  }
+                },
+                "required": [
+                  "name",
+                  "ownerResourceType",
+                  "ownerResourceId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tag group created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagGroup"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, a group with this name exists (`tagGroupNameExists`), or the owner has its maximum number of groups (`tagGroupLimitReached`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/UnknownError"
+          }
+        },
+        "x-required-scope": "assets:write"
+      }
+    },
+    "/tags/groups/{ownerResourceType}/{ownerResourceId}": {
+      "get": {
+        "summary": "Get tag groups for a resource",
+        "description": "Retrieves a project's or workspace's tag groups in display order, each with the number of tags filed under it. Which group a tag is in is on the tag (`groupId`). Requires `canGetTags` on `ownerResourceId`.",
+        "tags": [
+          "Tags"
+        ],
+        "security": [
+          {
+            "oauth2": [
+              "assets:read"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ownerResourceType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "project",
+                "workspace"
+              ]
+            },
+            "example": "project"
+          },
+          {
+            "name": "ownerResourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "65af4c7b22ac19c0b1648241"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tag groups retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TagGroup"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/UnknownError"
+          }
+        },
+        "x-required-scope": "assets:read"
+      }
+    },
+    "/tags/groups/{groupId}": {
+      "put": {
+        "summary": "Update a tag group",
+        "description": "Renames a tag group, moves it among its owner's groups, or changes whether it allows one tag per item (`singleTag`). Requires `canUpdateTag` on the group's owner.",
+        "tags": [
+          "Tags"
+        ],
+        "security": [
+          {
+            "oauth2": [
+              "assets:write"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "65af4c7b22ac19c0b1648777"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "example": "Stage"
+                  },
+                  "position": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Order among the owner's groups, lowest first.",
+                    "example": 2
+                  },
+                  "singleTag": {
+                    "type": "boolean",
+                    "description": "Allow only one of the group's tags on an item. Adding a second then replaces the first. Turning it on changes no item already tagged.",
+                    "example": true
+                  },
+                  "usedOn": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "asset",
+                        "folder",
+                        "task",
+                        "board",
+                        "submission",
+                        "knowledge"
+                      ]
+                    },
+                    "description": "The kinds of thing the group's tags may be put on; an empty array for everything. Narrowing it takes no tag off anything already tagged. It only refuses new ones."
+                  }
+                },
+                "minProperties": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tag group updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagGroup"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error, or another group of the same owner has this name (`tagGroupNameExists`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/UnknownError"
+          }
+        },
+        "x-required-scope": "assets:write"
+      },
+      "delete": {
+        "summary": "Delete a tag group",
+        "description": "Deletes a tag group. Its tags are kept and become ungrouped. Returns the deleted group with the number of tags it held. Requires `canDeleteTag` on the group's owner.",
+        "tags": [
+          "Tags"
+        ],
+        "security": [
+          {
+            "oauth2": [
+              "assets:write"
+            ]
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "65af4c7b22ac19c0b1648777"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tag group deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagGroup"
                 }
               }
             }
@@ -24090,6 +24543,12 @@
                             "type": "string",
                             "format": "uuid"
                           }
+                        },
+                        "attachments": {
+                          "$ref": "#/components/schemas/TaskFirstMessageAttachments"
+                        },
+                        "quotes": {
+                          "$ref": "#/components/schemas/TaskFirstMessageQuotes"
                         }
                       }
                     }
@@ -24167,6 +24626,9 @@
                             "items": {
                               "$ref": "#/components/schemas/SimilarTask"
                             }
+                          },
+                          "firstMessage": {
+                            "$ref": "#/components/schemas/TaskFirstMessage"
                           },
                           "error": {
                             "type": "object",
@@ -24463,7 +24925,7 @@
     "/tasks/{taskId}/tag": {
       "put": {
         "summary": "Tag a task",
-        "description": "Add a project tag to a task. Idempotent — tagging again has no effect.",
+        "description": "Add a project tag to a task. Idempotent — tagging again has no effect. The tag must be one of the task's project (404 `tagNotFound` otherwise) and its group must be used on tasks (400 `tagGroupNotUsedHere`).",
         "tags": [
           "Tasks"
         ],
@@ -24523,6 +24985,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Task not found, or the tag is not one of the task's project (`tagNotFound`)"
           }
         },
         "x-required-scope": "tasks:write"
@@ -26373,7 +26838,7 @@
           "Workspaces"
         ],
         "summary": "Update a single workspace setting.",
-        "description": "Sets one key of the workspace's `settings` JSON column. The `name` path parameter selects the setting and determines the type `value` must have (booleans for the toggles, bounded integers for the credit budgets, strings for the pre-prompts, `{ toolName: boolean|null }` maps for `aiChatTools` / `aiAssistTools`). Requires `canManageWorkspaceSettings` on the workspace.\n\nSetting-specific behaviour:\n- `autoTopUpEnabled: true` is refused with `autoTopUpRequiresPriorTopUp`\n  until the workspace has made at least one manual credit top-up.\n\n- Flipping `boardsEnabled` true→false schedules every board in the\n  workspace for deletion after a 48h grace window; flipping it back\n  within the window restores them.\n\n- `knowledgeEnabled` turns the Knowledge Base on or off for the\n  workspace. Turning it off deletes nothing: the items are kept and are\n  out of reach until it is turned back on.",
+        "description": "Sets one key of the workspace's `settings` JSON column. The `name` path parameter selects the setting and determines the type `value` must have (booleans for the toggles, bounded integers for the credit budgets, strings for the pre-prompts, `{ toolName: boolean|null }` maps for `aiChatTools` / `aiAssistTools` / `aiKnowledgeTools`). Requires `canManageWorkspaceSettings` on the workspace.\n\nSetting-specific behaviour:\n- `autoTopUpEnabled: true` is refused with `autoTopUpRequiresPriorTopUp`\n  until the workspace has made at least one manual credit top-up.\n\n- Flipping `boardsEnabled` true→false schedules every board in the\n  workspace for deletion after a 48h grace window; flipping it back\n  within the window restores them.\n\n- `knowledgeEnabled` turns the Knowledge Base on or off for the\n  workspace. Turning it off deletes nothing: the items are kept and are\n  out of reach until it is turned back on.",
         "security": [
           {
             "oauth2": [
@@ -26400,6 +26865,7 @@
                 "allowAiFeatures",
                 "aiPolishEnabled",
                 "aiComposeEnabled",
+                "aiKnowledgeEnabled",
                 "aiChatEnabled",
                 "aiAssistEnabled",
                 "aiAssistFollowUpWindow",
@@ -26423,6 +26889,7 @@
                 "autoTopUpMonthlyLimitCredits",
                 "aiChatTools",
                 "aiAssistTools",
+                "aiKnowledgeTools",
                 "boardsEnabled",
                 "convosEnabled",
                 "knowledgeEnabled",
@@ -26442,7 +26909,7 @@
                 ],
                 "properties": {
                   "value": {
-                    "description": "New value. Type depends on `name`: `*Enabled` / `allowAiFeatures` / `*AllowReviewer` — boolean; `aiAssistFollowUpWindow` — integer 0..30; `aiCustomPreprompt` / `aiTaskGenerationPreprompt` — string ≤ 8000 chars ('' clears); `dailyUserAiSpendBudget` — integer 0..1000000 (0 disables the cap); `autoTopUp*Credits` — integer ≥ 0; `aiChatTools` / `aiAssistTools` — object mapping `^[a-z][a-z0-9_]*$` tool names to boolean or null; `allowOriginalPruning` — boolean, accepted but no longer has any effect (pruning is configured per project through `originalPruning`).",
+                    "description": "New value. Type depends on `name`: `*Enabled` / `allowAiFeatures` / `*AllowReviewer` — boolean; `aiAssistFollowUpWindow` — integer 0..30; `aiCustomPreprompt` / `aiTaskGenerationPreprompt` — string ≤ 8000 chars ('' clears); `dailyUserAiSpendBudget` — integer 0..1000000 (0 disables the cap); `autoTopUp*Credits` — integer ≥ 0; `aiChatTools` / `aiAssistTools` / `aiKnowledgeTools` — object mapping `^[a-z][a-z0-9_]*$` tool names to boolean or null; `allowOriginalPruning` — boolean, accepted but no longer has any effect (pruning is configured per project through `originalPruning`).",
                     "oneOf": [
                       {
                         "type": "boolean"
@@ -29492,7 +29959,8 @@
               "customThumbnailOriginal",
               "customThumbnail",
               "documentText",
-              "documentMarkdown"
+              "documentMarkdown",
+              "documentFigure"
             ],
             "description": "This type is used to determine the file's purpose, not the file type (video, image, etc.)."
           },
@@ -30735,6 +31203,71 @@
           "$ref": "#/components/schemas/Tag"
         }
       },
+      "TagGroup": {
+        "type": "object",
+        "description": "A named set of tags of one kind (Status, Client, Format), owned by the same project or workspace as the tags in it.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "slug": {
+            "type": "string",
+            "description": "URL-friendly version of the name; unique among the owner's groups"
+          },
+          "ownerResourceType": {
+            "type": "string",
+            "enum": [
+              "project",
+              "workspace"
+            ]
+          },
+          "ownerResourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "position": {
+            "type": "integer",
+            "description": "Order among the owner's groups, lowest first"
+          },
+          "singleTag": {
+            "type": "boolean",
+            "description": "When true, an item carries at most one of the group's tags. Adding a second replaces the first. Items tagged before it was turned on are left as they are."
+          },
+          "usedOn": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "asset",
+                "folder",
+                "task",
+                "board",
+                "submission",
+                "knowledge"
+              ]
+            },
+            "description": "The kinds of thing the group's tags may be put on. Empty means everything. Putting one of its tags on another kind is refused with 400 `tagGroupNotUsedHere`."
+          },
+          "tagCount": {
+            "type": "integer",
+            "description": "How many tags are filed under the group"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "Tag": {
         "type": "object",
         "properties": {
@@ -30755,9 +31288,10 @@
           "ownerResourceType": {
             "type": "string",
             "enum": [
-              "project"
+              "project",
+              "workspace"
             ],
-            "description": "The type of resource that owns this tag (currently limited to project only)"
+            "description": "The type of resource that owns this tag"
           },
           "ownerResourceId": {
             "type": "string",
@@ -30812,6 +31346,28 @@
               "#00BCD4",
               "#0277BD"
             ]
+          },
+          "groupId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The tag group the tag is filed under, one of the same owner's. Null when it is in none."
+          },
+          "usedOn": {
+            "type": "array",
+            "readOnly": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "asset",
+                "folder",
+                "task",
+                "board",
+                "submission",
+                "knowledge"
+              ]
+            },
+            "description": "In a tag list only. The kinds of thing the tag may be put on, taken from its group's `usedOn`. Empty means everything, as it is for a tag in no group."
           },
           "createdAt": {
             "type": "string",
@@ -32189,6 +32745,92 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "TaskFirstMessageAttachments": {
+        "type": "array",
+        "maxItems": 6,
+        "description": "Files to attach while creating the task. They are posted, by the caller, as the first\nmessage in the task's own chat — a task's files are the files in its chat, listed on its\nAttachments tab. Same shape and limit as a chat message's `attachments`. The response's\n`firstMessage.attachmentData` holds an upload link per file; upload each and complete it\nas for a chat message attachment. Counts against the workspace's storage.\n",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "sizeInMB",
+            "checksum"
+          ],
+          "properties": {
+            "id": {
+              "type": "integer",
+              "description": "The caller's index for the file, echoed back in `attachmentData`."
+            },
+            "name": {
+              "type": "string"
+            },
+            "sizeInMB": {
+              "type": "number"
+            },
+            "checksum": {
+              "type": "string",
+              "description": "MD5 of the file, as for chat attachments."
+            }
+          }
+        }
+      },
+      "TaskFirstMessageQuotes": {
+        "type": "array",
+        "maxItems": 3,
+        "description": "Messages to quote in the task's first message — typically the message the task was made\nfrom, so its files show with the task without being copied. Each must be one the caller\ncan read, from the same project and the same side (creator or reviewer) as the task's\nchat. One that is not is left out and listed in `firstMessage.skippedQuotes`; it does not\nfail the create.\n",
+        "items": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "TaskFirstMessage": {
+        "type": "object",
+        "description": "Present when `attachments` or `quotes` were sent. The task is created either way: a\nproblem posting the message comes back as `error`, not as a failed request.\n",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The first message in the task's chat."
+          },
+          "attachmentData": {
+            "type": "array",
+            "nullable": true,
+            "description": "One entry per file sent in `attachments`, with its signed upload links (`signedUrlData`) and the asset created for it. Same shape a chat message returns.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "skippedQuotes": {
+            "type": "array",
+            "description": "Quotes that were left out, and why (e.g. `quoteVisibilityMismatch`).",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "error": {
+            "type": "object",
+            "description": "The message could not be posted (e.g. `uploadRequestExceedsSubscription`). The task exists.",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
           }
         }
       },
@@ -33588,6 +34230,14 @@
             },
             "description": "The users following the item."
           },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "IDs of the tags the item is filed under. A project item takes its project's tags, a workspace item the workspace's."
+          },
           "sourceItemId": {
             "type": "string",
             "format": "uuid",
@@ -33690,9 +34340,10 @@
               "pdftotext",
               "markdown",
               "tagged",
-              "layout"
+              "layout",
+              "ai"
             ],
-            "description": "On an item that wraps a file: what its text was read from the file with. `pdftotext` is the\nplain extracted text; the others are the sources of a Markdown rendition.\n"
+            "description": "On an item that wraps a file: what its text was read from the file with. `pdftotext` is the\nplain extracted text; `markdown`, `tagged` and `layout` are the sources of a Markdown\nrendition; `ai` is text Nu restructured, which is not read again from the file.\n"
           },
           "chats": {
             "type": "object",
@@ -33801,7 +34452,12 @@
             "type": "integer"
           },
           "figures": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Figures the document holds."
+          },
+          "figuresPlaced": {
+            "type": "integer",
+            "description": "Those cut from their pages and shown as images in the rendition."
           },
           "truncated": {
             "type": "boolean"
@@ -35172,6 +35828,7 @@
           "allowAiFeatures",
           "aiPolishEnabled",
           "aiComposeEnabled",
+          "aiKnowledgeEnabled",
           "aiChatEnabled",
           "aiAssistEnabled",
           "aiAssistFollowUpWindow",
@@ -35190,6 +35847,7 @@
           "aiTaskGenerationPreprompt",
           "aiChatTools",
           "aiAssistTools",
+          "aiKnowledgeTools",
           "originalPruning"
         ]
       },
@@ -35201,7 +35859,7 @@
         "properties": {
           "value": {
             "nullable": true,
-            "description": "The new value. `null` inherits the workspace's value. Otherwise the type must match the setting named in the path: boolean for the enable / allow-reviewer flags, integer 0–30 for `aiAssistFollowUpWindow`, string (max preprompt length, may be empty) for `aiCustomPreprompt` / `aiTaskGenerationPreprompt`, an object of tool-name → boolean|null for `aiChatTools` / `aiAssistTools`, and an `OriginalPruningPolicy` for `originalPruning` (null turns it off).\n",
+            "description": "The new value. `null` inherits the workspace's value. Otherwise the type must match the setting named in the path: boolean for the enable / allow-reviewer flags, integer 0–30 for `aiAssistFollowUpWindow`, string (max preprompt length, may be empty) for `aiCustomPreprompt` / `aiTaskGenerationPreprompt`, an object of tool-name → boolean|null for `aiChatTools` / `aiAssistTools` / `aiKnowledgeTools`, and an `OriginalPruningPolicy` for `originalPruning` (null turns it off).\n",
             "oneOf": [
               {
                 "type": "boolean"

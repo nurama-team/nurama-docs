@@ -29,6 +29,7 @@
 | <a id="error"></a> `error?` | \{ `code`: `string`; `message`: `string`; \} | - |
 | `error.code` | `string` | - |
 | `error.message` | `string` | - |
+| <a id="firstmessage"></a> `firstMessage?` | [`TaskFirstMessage`](board.md#taskfirstmessage) | Present when the draft sent `attachments` or `quotes`. |
 | <a id="similartasks"></a> `similarTasks?` | `SimilarTask`[] | Present when `status` is `created`: existing tasks the new one looks like. |
 | <a id="status"></a> `status` | `"error"` \| `"created"` | - |
 | <a id="task"></a> `task?` | `Task` | - |
@@ -72,17 +73,23 @@ Defines task-related methods for the NuramaClient.
 
 The NuramaClient instance.
 
+#### Extends
+
+- [`TaskFirstMessageInput`](board.md#taskfirstmessageinput)
+
 #### Properties
 
-| Property | Type | Description |
-| ------ | ------ | ------ |
-| <a id="assignedtoid"></a> `assignedToId?` | `string` | - |
-| <a id="boardid"></a> `boardId` | `string` | - |
-| <a id="clientid-1"></a> `clientId` | `string` | FE-assigned id; echoed back in `results` so the caller can map a per-task outcome onto the originating draft. |
-| <a id="columnid"></a> `columnId?` | `string` | - |
-| <a id="description"></a> `description?` | `string` \| `null` | - |
-| <a id="subject"></a> `subject` | `string` | - |
-| <a id="tagids"></a> `tagIds?` | `string`[] | - |
+| Property | Type | Description | Inherited from |
+| ------ | ------ | ------ | ------ |
+| <a id="assignedtoid"></a> `assignedToId?` | `string` | - | - |
+| <a id="attachments"></a> `attachments?` | [`FileAttachmentData`](chat.md#fileattachmentdata)[] | Files to attach while creating the task, posted as the first message in its chat. Up to 6, same shape as a chat message's attachments. | [`TaskFirstMessageInput`](board.md#taskfirstmessageinput).[`attachments`](board.md#attachments-1) |
+| <a id="boardid"></a> `boardId` | `string` | - | - |
+| <a id="clientid-1"></a> `clientId` | `string` | FE-assigned id; echoed back in `results` so the caller can map a per-task outcome onto the originating draft. | - |
+| <a id="columnid"></a> `columnId?` | `string` | - | - |
+| <a id="description"></a> `description?` | `string` \| `null` | - | - |
+| <a id="quotes"></a> `quotes?` | `string`[] | Messages to quote in that first message — typically the one the task was made from, so its files show with the task. Up to 3. | [`TaskFirstMessageInput`](board.md#taskfirstmessageinput).[`quotes`](board.md#quotes-1) |
+| <a id="subject"></a> `subject` | `string` | - | - |
+| <a id="tagids"></a> `tagIds?` | `string`[] | - | - |
 
 ***
 

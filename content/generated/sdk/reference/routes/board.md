@@ -51,17 +51,25 @@
 
 ### CreateBoardTaskData
 
+What a new task's first message can carry: files to upload, and messages to quote.
+
+#### Extends
+
+- [`TaskFirstMessageInput`](#taskfirstmessageinput)
+
 #### Properties
 
-| Property | Type | Description |
-| ------ | ------ | ------ |
-| <a id="announce"></a> `announce?` | \{ `chatId`: `string`; `messageId`: `string`; \} | Optional announce flag. When supplied, after the task is created the server posts a Nu reply in `chatId` threaded under `messageId` with this task as a single taskCard and links them via TaskRelation. Mirrors the same flag on `tasks.bulkCreate`. |
-| `announce.chatId` | `string` | - |
-| `announce.messageId` | `string` | - |
-| <a id="assignedtoid"></a> `assignedToId?` | `string` | - |
-| <a id="columnid-1"></a> `columnId?` | `string` | - |
-| <a id="description-2"></a> `description?` | `string` | - |
-| <a id="subject"></a> `subject` | `string` | - |
+| Property | Type | Description | Inherited from |
+| ------ | ------ | ------ | ------ |
+| <a id="announce"></a> `announce?` | \{ `chatId`: `string`; `messageId`: `string`; \} | Optional announce flag. When supplied, after the task is created the server posts a Nu reply in `chatId` threaded under `messageId` with this task as a single taskCard and links them via TaskRelation. Mirrors the same flag on `tasks.bulkCreate`. | - |
+| `announce.chatId` | `string` | - | - |
+| `announce.messageId` | `string` | - | - |
+| <a id="assignedtoid"></a> `assignedToId?` | `string` | - | - |
+| <a id="attachments"></a> `attachments?` | [`FileAttachmentData`](chat.md#fileattachmentdata)[] | Files to attach while creating the task, posted as the first message in its chat. Up to 6, same shape as a chat message's attachments. | [`TaskFirstMessageInput`](#taskfirstmessageinput).[`attachments`](#attachments-1) |
+| <a id="columnid-1"></a> `columnId?` | `string` | - | - |
+| <a id="description-2"></a> `description?` | `string` | - | - |
+| <a id="quotes"></a> `quotes?` | `string`[] | Messages to quote in that first message — typically the one the task was made from, so its files show with the task. Up to 3. | [`TaskFirstMessageInput`](#taskfirstmessageinput).[`quotes`](#quotes-1) |
+| <a id="subject"></a> `subject` | `string` | - | - |
 
 ***
 
@@ -120,6 +128,42 @@
 
 ***
 
+### TaskFirstMessage
+
+The first message in a new task's chat, carrying what was attached while
+creating it. Present only when `attachments` or `quotes` were sent.
+
+#### Properties
+
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="attachmentdata"></a> `attachmentData?` | \| \{ `asset?`: \{ `id`: `string`; \}; `signedUrlData?`: \{ `key`: `string`; `uploadId`: `string`; `urls`: `string`[]; \}; \}[] \| `null` | One entry per file sent, with its signed upload links (`signedUrlData`) and the asset created for it — the same shape `chat.createMessage` returns. Upload each with `asset.multipartUpload` and finish with `asset.completeUpload`. |
+| <a id="error"></a> `error?` | \{ `code`: `string`; `message`: `string`; \} | The message could not be posted. The task exists. |
+| `error.code` | `string` | - |
+| `error.message` | `string` | - |
+| <a id="messageid"></a> `messageId?` | `string` | - |
+| <a id="skippedquotes"></a> `skippedQuotes?` | \{ `id`: `string`; `reason`: `string`; \}[] | Quotes left out because the quote rules did not allow them, and why. |
+
+***
+
+### TaskFirstMessageInput
+
+What a new task's first message can carry: files to upload, and messages to quote.
+
+#### Extended by
+
+- [`CreateBoardTaskData`](#createboardtaskdata)
+- [`BulkTaskDraft`](task.md#bulktaskdraft)
+
+#### Properties
+
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="attachments-1"></a> `attachments?` | [`FileAttachmentData`](chat.md#fileattachmentdata)[] | Files to attach while creating the task, posted as the first message in its chat. Up to 6, same shape as a chat message's attachments. |
+| <a id="quotes-1"></a> `quotes?` | `string`[] | Messages to quote in that first message — typically the one the task was made from, so its files show with the task. Up to 3. |
+
+***
+
 ### UpdateBoardData
 
 #### Properties
@@ -167,16 +211,16 @@
 
 ```ts
 type CreatedBoardTask = Task & {
+  firstMessage?: TaskFirstMessage;
   similarTasks?: SimilarTask[];
 };
 ```
-
-A created task, with the existing tasks it looks like (possible duplicates).
 
 #### Type Declaration
 
 | Name | Type |
 | ------ | ------ |
+| `firstMessage?` | [`TaskFirstMessage`](#taskfirstmessage) |
 | `similarTasks?` | `SimilarTask`[] |
 
 ## Functions

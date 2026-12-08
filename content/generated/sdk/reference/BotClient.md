@@ -227,11 +227,15 @@ new default(apiKey, options?): default;
 | <a id="storage"></a> `storage` | `readonly` | \{ `getStorageChart`: `Promise`\<[`ChartDataResponse`](routes/storage.md#chartdataresponse)\>; `getStorageRecord`: `Promise`\<[`StorageRecord`](routes/storage.md#storagerecord)\>; \} | - |
 | `storage.getStorageChart` | `public` | `Promise`\<[`ChartDataResponse`](routes/storage.md#chartdataresponse)\> | - |
 | `storage.getStorageRecord` | `public` | `Promise`\<[`StorageRecord`](routes/storage.md#storagerecord)\> | - |
-| <a id="tag"></a> `tag` | `readonly` | \{ `createTag`: `Promise`\<`Tag`\>; `deleteTag`: `Promise`\<`Tag`\>; `getTags`: `Promise`\<[`Tags`](routes/tag.md#tags)\>; `updateTag`: `Promise`\<`Tag`\>; \} | - |
+| <a id="tag"></a> `tag` | `readonly` | \{ `createTag`: `Promise`\<`Tag`\>; `createTagGroup`: `Promise`\<`TagGroup`\>; `deleteTag`: `Promise`\<`Tag`\>; `deleteTagGroup`: `Promise`\<`TagGroup`\>; `getTagGroups`: `Promise`\<`TagGroup`[]\>; `getTags`: `Promise`\<[`Tags`](routes/tag.md#tags)\>; `updateTag`: `Promise`\<`Tag`\>; `updateTagGroup`: `Promise`\<`TagGroup`\>; \} | - |
 | `tag.createTag` | `public` | `Promise`\<`Tag`\> | - |
+| `tag.createTagGroup` | `public` | `Promise`\<`TagGroup`\> | - |
 | `tag.deleteTag` | `public` | `Promise`\<`Tag`\> | - |
+| `tag.deleteTagGroup` | `public` | `Promise`\<`TagGroup`\> | - |
+| `tag.getTagGroups` | `public` | `Promise`\<`TagGroup`[]\> | - |
 | `tag.getTags` | `public` | `Promise`\<[`Tags`](routes/tag.md#tags)\> | - |
 | `tag.updateTag` | `public` | `Promise`\<`Tag`\> | - |
+| `tag.updateTagGroup` | `public` | `Promise`\<`TagGroup`\> | - |
 | <a id="task"></a> `task` | `readonly` | \{ `acknowledgeAllTasks`: `Promise`\<[`AcknowledgeAllTasksResponse`](routes/task.md#acknowledgealltasksresponse)\>; `acknowledgeTask`: `Promise`\<`Task`\>; `bulkCreate`: `Promise`\<[`BulkCreateTasksResponse`](routes/task.md#bulkcreatetasksresponse)\>; `deleteTask`: `Promise`\<`void`\>; `followTask`: `Promise`\<`Task`\>; `getMyTasks`: `Promise`\<[`GetTasksResponse`](routes/task.md#gettasksresponse)\>; `getTaskEvents`: `Promise`\<[`GetTaskEventsResponse`](routes/task.md#gettaskeventsresponse)\>; `getTaskLinks`: `Promise`\<`TaskLink`[]\>; `getUnacknowledgedTaskCount`: `Promise`\<[`UnacknowledgedTaskCountResponse`](routes/task.md#unacknowledgedtaskcountresponse)\>; `linkTask`: `Promise`\<`TaskLink`\>; `tagTask`: `Promise`\<`Task`\>; `unfollowTask`: `Promise`\<`Task`\>; `unlinkTask`: `Promise`\<`void`\>; `untagTask`: `Promise`\<`Task`\>; `updateTaskDetails`: `Promise`\<`Task`\>; `updateTaskStatus`: `Promise`\<`Task`\>; \} | - |
 | `task.acknowledgeAllTasks` | `public` | `Promise`\<[`AcknowledgeAllTasksResponse`](routes/task.md#acknowledgealltasksresponse)\> | - |
 | `task.acknowledgeTask` | `public` | `Promise`\<`Task`\> | - |
