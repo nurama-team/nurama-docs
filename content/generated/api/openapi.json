@@ -36980,6 +36980,13 @@
                   "type": "string"
                 }
               },
+              "switchableCapabilities": {
+                "type": "array",
+                "description": "On a dedicated or self-hosted instance, the plan features this workspace may switch off for itself (`boards`, `convos`, `knowledge`, where the instance's plan has them). Each is on unless its setting (`boardsEnabled`, `convosEnabled`, `knowledgeEnabled`) is `false`. Empty on Nurama Prime.",
+                "items": {
+                  "type": "string"
+                }
+              },
               "settings": {
                 "type": "object",
                 "additionalProperties": true,
