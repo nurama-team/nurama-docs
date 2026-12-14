@@ -2740,6 +2740,549 @@
     }
   },
   {
+    "name": "list_project_knowledge",
+    "description": "List the knowledge items of a project that the caller may read: the project's own, and those its workspace shares with it. Returns summaries (id, title, class, status, visibility, tags) without the text; call `get_knowledge_item` for an item's text. Instruction items come first. Use this before answering a question about how the project works, its standards or its brief.",
+    "mutating": false,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "description": "UUID of the project."
+        },
+        "knowledgeClass": {
+          "type": "string",
+          "enum": [
+            "instruction",
+            "reference"
+          ],
+          "description": "Only items of this class. `instruction` items are rules written for people and AI to follow; `reference` items are background material."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "verified",
+            "needsReview"
+          ],
+          "description": "Only items in this status. Drafts are returned only to callers who may write knowledge."
+        },
+        "tagId": {
+          "type": "string",
+          "description": "Only items carrying this tag (UUID from `list_tags`)."
+        },
+        "search": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Matches the title and the Markdown body."
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_workspace_knowledge",
+    "description": "List a workspace's own knowledge items, drafts included: the standards a workspace keeps and shares down to its projects. Only those who manage workspace knowledge may call this; everyone else reads what is shared with a project through `list_project_knowledge`. Returns summaries without the text; call `get_knowledge_item` for an item's text.",
+    "mutating": false,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "description": "UUID of the workspace."
+        },
+        "knowledgeClass": {
+          "type": "string",
+          "enum": [
+            "instruction",
+            "reference"
+          ],
+          "description": "Only items of this class. `instruction` items are rules written for people and AI to follow; `reference` items are background material."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "verified",
+            "needsReview"
+          ],
+          "description": "Only items in this status. Drafts are returned only to callers who may write knowledge."
+        },
+        "tagId": {
+          "type": "string",
+          "description": "Only items carrying this tag (UUID from `list_tags`)."
+        },
+        "search": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Matches the title and the Markdown body."
+        }
+      },
+      "required": [
+        "workspaceId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_knowledge_item",
+    "description": "Fetch one knowledge item with its text. The text is in `content.markdown`; `content.blocks` is the editor's copy of the same thing and can be ignored. Also returns the item's status, owner, tags, `currentRevisionId` (pass it to `update_knowledge_item` as `baseRevisionId`) and, for an item made from a file, the file it wraps. An item whose `sourceItemId` is set and not detached follows a workspace original and cannot be edited from the project.",
+    "mutating": false,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "knowledgeItemId": {
+          "type": "string",
+          "description": "UUID of the knowledge item."
+        }
+      },
+      "required": [
+        "knowledgeItemId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_knowledge_releases",
+    "description": "List a knowledge item's numbered releases, newest first. A release is a stamped version of the item that its followers were told about. Use this to see how often an item has changed and what each release note said.",
+    "mutating": false,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "knowledgeItemId": {
+          "type": "string",
+          "description": "UUID of the knowledge item."
+        }
+      },
+      "required": [
+        "knowledgeItemId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_knowledge_chat",
+    "description": "Open the discussion attached to a knowledge item for one side of the project, and return the chat. Read it with `list_chat_messages` and post to it with `send_message`, using the returned chat's `id`. The chat is made the first time a side asks for it, so calling this on an item nobody has discussed creates an empty chat.",
+    "mutating": false,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "knowledgeItemId": {
+          "type": "string",
+          "description": "UUID of the knowledge item."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "creator",
+            "reviewer"
+          ],
+          "description": "Which side's discussion to open."
+        }
+      },
+      "required": [
+        "knowledgeItemId",
+        "visibility"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "create_knowledge_item",
+    "description": "Create a knowledge item in a project, or in a workspace when `workspaceId` is given instead of `projectId`. Send exactly one of the two. WRITE OPERATION. Write the text as Markdown in `markdown`. The item is created as a draft unless the caller may verify and sends another `status`. A workspace item reaches projects only when shared: set `shareMode` to `all`, or to `selected` with `sharedProjectIds`. Check `list_project_knowledge` first so the same subject is not written twice.",
+    "mutating": true,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "description": "UUID of the project the item belongs to. Send this or `workspaceId`, not both."
+        },
+        "workspaceId": {
+          "type": "string",
+          "description": "UUID of the workspace the item belongs to, for a workspace-level item. Needs the right to manage workspace knowledge."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Item title. The permanent slug is derived from it."
+        },
+        "knowledgeClass": {
+          "type": "string",
+          "enum": [
+            "instruction",
+            "reference"
+          ],
+          "description": "`instruction` for rules people and AI should follow, `reference` for background material. Defaults to `reference`."
+        },
+        "visibility": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "creator",
+              "reviewer"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Which sides of the project may read the item. Must include `creator`. Defaults to creator only."
+        },
+        "markdown": {
+          "type": "string",
+          "description": "The text as Markdown: headings, paragraphs, lists, tables, quotes and fenced code. An image can only be given as a web address."
+        },
+        "appliesTo": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Short free-form labels saying what the item applies to (for example `video`, `onboarding`)."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "verified",
+            "needsReview"
+          ],
+          "description": "Defaults to `draft`. Any other value needs the right to verify."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UUID of the user who answers for the item. Needs the right to verify."
+        },
+        "reviewBy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO date by which the item should be reviewed again, or null to clear it. Needs the right to verify."
+        },
+        "shareMode": {
+          "type": "string",
+          "enum": [
+            "all",
+            "selected",
+            "none"
+          ],
+          "description": "Workspace items only. Which projects receive the item as a reference. Defaults to `none`."
+        },
+        "sharedProjectIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "Workspace items only, with `shareMode: selected`. The complete list of project UUIDs to share with; at least one."
+        },
+        "shareRequired": {
+          "type": "boolean",
+          "description": "Workspace items only. When true, projects may not break their reference off to edit a copy."
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "update_knowledge_item",
+    "description": "Change a knowledge item: its title, text, class, visibility, status, owner, review date or, for a workspace item, how it is shared. Send only the fields to change; at least one is required. WRITE OPERATION. `markdown` replaces the whole text, so fetch the item with `get_knowledge_item` first and send back the full edited text, with its `currentRevisionId` as `baseRevisionId` so a save over a newer edit by someone else is refused. Editing the title or text of a verified item returns it to `needsReview` unless the caller may verify. An item that follows a workspace original is locked: the only change allowed is `detached: true`, sent alone. A static page made from a file takes no `markdown`; its text changes when the file is replaced.",
+    "mutating": true,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "knowledgeItemId": {
+          "type": "string",
+          "description": "UUID of the knowledge item."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "New title. The item keeps its slug."
+        },
+        "knowledgeClass": {
+          "type": "string",
+          "enum": [
+            "instruction",
+            "reference"
+          ],
+          "description": "`instruction` for rules people and AI should follow, `reference` for background material."
+        },
+        "visibility": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "creator",
+              "reviewer"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Which sides of the project may read the item. Must include `creator`. An item that wraps a file can include `reviewer` only when the file is published to reviewers."
+        },
+        "markdown": {
+          "type": "string",
+          "description": "The text as Markdown: headings, paragraphs, lists, tables, quotes and fenced code. Replaces the whole text. An image line already in the text must be sent back unchanged to keep the image."
+        },
+        "appliesTo": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Short free-form labels saying what the item applies to (for example `video`, `onboarding`)."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "verified",
+            "needsReview"
+          ],
+          "description": "`verified` needs the right to verify."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UUID of the user who answers for the item. Needs the right to verify."
+        },
+        "reviewBy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO date by which the item should be reviewed again, or null to clear it. Needs the right to verify."
+        },
+        "note": {
+          "type": "string",
+          "description": "What changed, kept with the revision."
+        },
+        "baseRevisionId": {
+          "type": "string",
+          "description": "The `currentRevisionId` of the item as last read. A save made over a newer revision is refused with 409 `knowledgeItemConflict`."
+        },
+        "shareMode": {
+          "type": "string",
+          "enum": [
+            "all",
+            "selected",
+            "none"
+          ],
+          "description": "Workspace items only. Which projects receive the item as a reference."
+        },
+        "sharedProjectIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "Workspace items only, with `shareMode: selected`. The complete list of project UUIDs to share with; at least one."
+        },
+        "shareRequired": {
+          "type": "boolean",
+          "description": "Workspace items only. When true, projects may not break their reference off to edit a copy."
+        },
+        "primaryDocument": {
+          "type": "string",
+          "enum": [
+            "file",
+            "text"
+          ],
+          "description": "An item that wraps a file only. `text` makes its text the item (a living page); `file` makes the file the item (a static page)."
+        },
+        "discussionEnabled": {
+          "type": "boolean",
+          "description": "An item that wraps a file only. Whether the original file is discussed in Knowledge."
+        },
+        "detached": {
+          "type": "boolean",
+          "enum": [
+            true
+          ],
+          "description": "A project item that follows a workspace original only, and sent alone: break it off so the project can edit its own copy. Refused when the original is marked required."
+        }
+      },
+      "required": [
+        "knowledgeItemId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "promote_asset_to_knowledge",
+    "description": "Make a knowledge item from a document already uploaded to a project (a PDF, Word file, Markdown file and similar). WRITE OPERATION. The file stays where it is; the item wraps it. With `primaryDocument: text` the extracted text of the file becomes the item's own text to edit (a living page); with `file` the item mirrors the file (a static page). Refused when the document is already in Knowledge for that scope, or for a workspace item when it has no extracted text.",
+    "mutating": true,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "description": "UUID of the project document asset."
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "project",
+            "workspace"
+          ],
+          "description": "Where the item lives: the project of the asset (default) or its workspace. A workspace item is a copy of the text, so the file must have text."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Defaults to the file name without its extension."
+        },
+        "visibility": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "creator",
+              "reviewer"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Must include `creator`. May include `reviewer` only when the file is published to reviewers. Defaults to creator only."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "verified",
+            "needsReview"
+          ],
+          "description": "Defaults to `draft`. Any other value needs the right to verify."
+        },
+        "primaryDocument": {
+          "type": "string",
+          "enum": [
+            "file",
+            "text"
+          ],
+          "description": "The source of truth. Left out, a file whose text converts cleanly becomes a living page."
+        }
+      },
+      "required": [
+        "assetId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "create_knowledge_release",
+    "description": "Stamp the current content of a knowledge item as its next numbered release. WRITE OPERATION. The project feed shows the release and the followers of the item are notified, so call it when an edit is finished, not after every save. Refused with 409 when nothing has changed since the last release.",
+    "mutating": true,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "knowledgeItemId": {
+          "type": "string",
+          "description": "UUID of the knowledge item."
+        },
+        "note": {
+          "type": "string",
+          "description": "What this release changes, shown to followers."
+        }
+      },
+      "required": [
+        "knowledgeItemId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "tag_knowledge_item",
+    "description": "Put a tag on a knowledge item. WRITE OPERATION. A project item takes the tags of its project and a workspace item those of the workspace; find them with `list_tags`. The group of the tag may refuse knowledge items, or allow one of its tags per item, in which case this tag replaces the other. Tagging does not change the status of the item.",
+    "mutating": true,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "knowledgeItemId": {
+          "type": "string",
+          "description": "UUID of the knowledge item."
+        },
+        "tagId": {
+          "type": "string",
+          "description": "UUID of the tag (from `list_tags`)."
+        }
+      },
+      "required": [
+        "knowledgeItemId",
+        "tagId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "untag_knowledge_item",
+    "description": "Take a tag off a knowledge item. WRITE OPERATION. Does nothing when the item does not carry the tag. The tag itself is not deleted.",
+    "mutating": true,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "knowledgeItemId": {
+          "type": "string",
+          "description": "UUID of the knowledge item."
+        },
+        "tagId": {
+          "type": "string",
+          "description": "UUID of the tag (from `list_tags`)."
+        }
+      },
+      "required": [
+        "knowledgeItemId",
+        "tagId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "follow_knowledge_item",
+    "description": "Follow a knowledge item as the calling identity, to be notified of its releases and changes. WRITE OPERATION. Whoever creates an item follows it already.",
+    "mutating": true,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "knowledgeItemId": {
+          "type": "string",
+          "description": "UUID of the knowledge item."
+        }
+      },
+      "required": [
+        "knowledgeItemId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "unfollow_knowledge_item",
+    "description": "Stop following a knowledge item as the calling identity. WRITE OPERATION. Does nothing when the caller does not follow the item.",
+    "mutating": true,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "knowledgeItemId": {
+          "type": "string",
+          "description": "UUID of the knowledge item."
+        }
+      },
+      "required": [
+        "knowledgeItemId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "list_project_tasks",
     "description": "List tasks across a project, with optional filters by board, column, status, assignee, or substring search on the subject. Use this to answer \"what tasks are open?\", to find a taskId for a follow-up tool, or to triage a board.",
     "mutating": false,
@@ -3679,6 +4222,24 @@
       "required": [
         "taskId",
         "relationId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete_knowledge_item",
+    "description": "Delete a knowledge item. DESTRUCTIVE WRITE. The item, its text and its history go; a file it wraps and any images it shows stay in the project. Deleting a workspace item withdraws it from every project it is shared with. A project item that still follows a workspace original cannot be deleted from the project. Confirm with the user before calling.",
+    "mutating": true,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "knowledgeItemId": {
+          "type": "string",
+          "description": "UUID of the knowledge item."
+        }
+      },
+      "required": [
+        "knowledgeItemId"
       ],
       "additionalProperties": false
     }

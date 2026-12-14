@@ -1551,6 +1551,7 @@
                 "taskGeneration",
                 "convoSummary",
                 "convoTasks",
+                "knowledge",
                 "imageRevision",
                 "convo"
               ]
@@ -26838,7 +26839,7 @@
           "Workspaces"
         ],
         "summary": "Update a single workspace setting.",
-        "description": "Sets one key of the workspace's `settings` JSON column. The `name` path parameter selects the setting and determines the type `value` must have (booleans for the toggles, bounded integers for the credit budgets, strings for the pre-prompts, `{ toolName: boolean|null }` maps for `aiChatTools` / `aiAssistTools` / `aiKnowledgeTools`). Requires `canManageWorkspaceSettings` on the workspace.\n\nSetting-specific behaviour:\n- `autoTopUpEnabled: true` is refused with `autoTopUpRequiresPriorTopUp`\n  until the workspace has made at least one manual credit top-up.\n\n- Flipping `boardsEnabled` true→false schedules every board in the\n  workspace for deletion after a 48h grace window; flipping it back\n  within the window restores them.\n\n- `knowledgeEnabled` turns the Knowledge Base on or off for the\n  workspace. Turning it off deletes nothing: the items are kept and are\n  out of reach until it is turned back on.",
+        "description": "Sets one key of the workspace's `settings` JSON column. The `name` path parameter selects the setting and determines the type `value` must have (booleans for the toggles, bounded integers for the credit budgets, strings for the pre-prompts, `{ toolName: boolean|null }` maps for `aiChatTools` / `aiAssistTools` / `aiKnowledgeTools`). Requires `canManageWorkspaceSettings` on the workspace.\n\nSetting-specific behaviour:\n- `autoTopUpEnabled: true` is refused with `autoTopUpRequiresPriorTopUp`\n  until the workspace has made at least one manual credit top-up.\n\n- Flipping `boardsEnabled` true→false schedules every board in the\n  workspace for deletion after a 48h grace window; flipping it back\n  within the window restores them.\n\n- `knowledgeEnabled` turns the Knowledge Base on or off for the\n  workspace. Turning it off deletes nothing: the items are kept and are\n  out of reach until it is turned back on.\n\n- `workspaceAssetChatEnabled` opens the chat each of the workspace's own\n  files has. It is off until set, and turning it off keeps the messages.",
         "security": [
           {
             "oauth2": [
@@ -26893,6 +26894,7 @@
                 "boardsEnabled",
                 "convosEnabled",
                 "knowledgeEnabled",
+                "workspaceAssetChatEnabled",
                 "allowOriginalPruning"
               ]
             }
@@ -31821,6 +31823,7 @@
                     "taskGeneration",
                     "convoSummary",
                     "convoTasks",
+                    "knowledge",
                     "imageRevision",
                     "convo"
                   ]

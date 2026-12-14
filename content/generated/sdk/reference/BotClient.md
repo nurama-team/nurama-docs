@@ -163,6 +163,29 @@ new default(apiKey, options?): default;
 | `invite.inviteUser` | `public` | `Promise`\<`Invite`\> | - |
 | `invite.requestNewInvite` | `public` | `Promise`\<\{ `kind`: `"renewal"` \| `"address"`; \}\> | - |
 | `invite.resendInvite` | `public` | `Promise`\<`Invite`\> | - |
+| <a id="knowledge"></a> `knowledge` | `readonly` | \{ `applyAiText`: `Promise`\<`KnowledgeItem`\>; `createItem`: `Promise`\<`KnowledgeItem`\>; `createMediaUploads`: `Promise`\<`KnowledgeMediaUploadResult`[]\>; `createRelease`: `Promise`\<`KnowledgeItemRelease`\>; `deleteItem`: `Promise`\<`void`\>; `followItem`: `Promise`\<`KnowledgeItem`\>; `getAiTextEstimate`: `Promise`\<`KnowledgeAiTextEstimate`\>; `getImportPreview`: `Promise`\<`KnowledgeImportPreview`\>; `getItem`: `Promise`\<`KnowledgeItem`\>; `getItemChat`: `Promise`\<`Chat`\>; `getProjectItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `getReleases`: `Promise`\<`KnowledgeItemRelease`[]\>; `getTemplate`: `Promise`\<`KnowledgeTemplate`\>; `getTemplates`: `Promise`\<`KnowledgeTemplateSummary`[]\>; `getWorkspaceItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `importMarkdown`: `Promise`\<`KnowledgeItem`\>; `promoteAsset`: `Promise`\<`KnowledgeItem`\>; `runAiText`: `Promise`\<`KnowledgeAiTextProposal`\>; `tagItem`: `Promise`\<`KnowledgeItem`\>; `unfollowItem`: `Promise`\<`KnowledgeItem`\>; `untagItem`: `Promise`\<`KnowledgeItem`\>; `updateItem`: `Promise`\<`KnowledgeItem`\>; \} | - |
+| `knowledge.applyAiText` | `public` | `Promise`\<`KnowledgeItem`\> | - |
+| `knowledge.createItem` | `public` | `Promise`\<`KnowledgeItem`\> | - |
+| `knowledge.createMediaUploads` | `public` | `Promise`\<`KnowledgeMediaUploadResult`[]\> | - |
+| `knowledge.createRelease` | `public` | `Promise`\<`KnowledgeItemRelease`\> | - |
+| `knowledge.deleteItem` | `public` | `Promise`\<`void`\> | - |
+| `knowledge.followItem` | `public` | `Promise`\<`KnowledgeItem`\> | - |
+| `knowledge.getAiTextEstimate` | `public` | `Promise`\<`KnowledgeAiTextEstimate`\> | - |
+| `knowledge.getImportPreview` | `public` | `Promise`\<`KnowledgeImportPreview`\> | - |
+| `knowledge.getItem` | `public` | `Promise`\<`KnowledgeItem`\> | - |
+| `knowledge.getItemChat` | `public` | `Promise`\<`Chat`\> | - |
+| `knowledge.getProjectItems` | `public` | `Promise`\<`KnowledgeItemSummary`[]\> | - |
+| `knowledge.getReleases` | `public` | `Promise`\<`KnowledgeItemRelease`[]\> | - |
+| `knowledge.getTemplate` | `public` | `Promise`\<`KnowledgeTemplate`\> | - |
+| `knowledge.getTemplates` | `public` | `Promise`\<`KnowledgeTemplateSummary`[]\> | - |
+| `knowledge.getWorkspaceItems` | `public` | `Promise`\<`KnowledgeItemSummary`[]\> | - |
+| `knowledge.importMarkdown` | `public` | `Promise`\<`KnowledgeItem`\> | - |
+| `knowledge.promoteAsset` | `public` | `Promise`\<`KnowledgeItem`\> | - |
+| `knowledge.runAiText` | `public` | `Promise`\<`KnowledgeAiTextProposal`\> | - |
+| `knowledge.tagItem` | `public` | `Promise`\<`KnowledgeItem`\> | - |
+| `knowledge.unfollowItem` | `public` | `Promise`\<`KnowledgeItem`\> | - |
+| `knowledge.untagItem` | `public` | `Promise`\<`KnowledgeItem`\> | - |
+| `knowledge.updateItem` | `public` | `Promise`\<`KnowledgeItem`\> | - |
 | <a id="membership"></a> `membership` | `readonly` | \{ `addRole`: `Promise`\<`Membership`\>; `deleteMembership`: `Promise`\<`void`\>; `getMyMemberships`: `Promise`\<`Membership`[]\>; `getProjectLastSeen`: `Promise`\<[`GetLastSeenResponse`](routes/membership.md#getlastseenresponse)\>; `getProjectMemberships`: `Promise`\<`MembershipReport`\>; `getProjectMentionableUsers`: `Promise`\<`Mentionable`[]\>; `getWorkspaceLastSeen`: `Promise`\<[`GetLastSeenResponse`](routes/membership.md#getlastseenresponse)\>; `getWorkspaceMemberships`: `Promise`\<`MembershipReport`\>; `leaveResource`: `Promise`\<`void`\>; `removeRole`: `Promise`\<`Membership`\>; \} | - |
 | `membership.addRole` | `public` | `Promise`\<`Membership`\> | - |
 | `membership.deleteMembership` | `public` | `Promise`\<`void`\> | - |

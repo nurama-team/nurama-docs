@@ -195,6 +195,20 @@ Creates an instance of NuramaClient.
 | `folder.untagFolder` | `public` | `Promise`\<`Folder`\> | `undefined` | - |
 | `folder.updateFolder` | `public` | `Promise`\<`Folder`\> | `undefined` | - |
 | `folder.updateFolderIcon` | `public` | `Promise`\<`any`\> | `undefined` | - |
+| <a id="instance"></a> `instance` | `public` | \{ `addApprovedEmail`: `Promise`\<`InstanceApprovedEmail`\>; `addOwner`: `Promise`\<`InstanceOwner`\>; `getAccess`: `Promise`\<`InstanceAccess`\>; `getApprovedEmails`: `Promise`\<\{ `results`: `InstanceApprovedEmail`[]; \}\>; `getAuditLog`: `Promise`\<`InstanceAuditLogPage`\>; `getOverview`: `Promise`\<`InstanceOverview`\>; `getOwnerCandidates`: `Promise`\<\{ `results`: `InstanceOwnerCandidate`[]; \}\>; `getOwners`: `Promise`\<`InstanceOwnerList`\>; `getSettings`: `Promise`\<`InstanceSettings`\>; `refreshLicence`: `Promise`\<\{ `licence`: `InstanceLicenceDetail` \| `null`; \}\>; `removeApprovedEmail`: `Promise`\<`void`\>; `removeOwner`: `Promise`\<`void`\>; `updateSettings`: `Promise`\<`InstanceSettings`\>; \} | `undefined` | - |
+| `instance.addApprovedEmail` | `public` | `Promise`\<`InstanceApprovedEmail`\> | `undefined` | - |
+| `instance.addOwner` | `public` | `Promise`\<`InstanceOwner`\> | `undefined` | - |
+| `instance.getAccess` | `public` | `Promise`\<`InstanceAccess`\> | `undefined` | - |
+| `instance.getApprovedEmails` | `public` | `Promise`\<\{ `results`: `InstanceApprovedEmail`[]; \}\> | `undefined` | - |
+| `instance.getAuditLog` | `public` | `Promise`\<`InstanceAuditLogPage`\> | `undefined` | - |
+| `instance.getOverview` | `public` | `Promise`\<`InstanceOverview`\> | `undefined` | - |
+| `instance.getOwnerCandidates` | `public` | `Promise`\<\{ `results`: `InstanceOwnerCandidate`[]; \}\> | `undefined` | - |
+| `instance.getOwners` | `public` | `Promise`\<`InstanceOwnerList`\> | `undefined` | - |
+| `instance.getSettings` | `public` | `Promise`\<`InstanceSettings`\> | `undefined` | - |
+| `instance.refreshLicence` | `public` | `Promise`\<\{ `licence`: `InstanceLicenceDetail` \| `null`; \}\> | `undefined` | - |
+| `instance.removeApprovedEmail` | `public` | `Promise`\<`void`\> | `undefined` | - |
+| `instance.removeOwner` | `public` | `Promise`\<`void`\> | `undefined` | - |
+| `instance.updateSettings` | `public` | `Promise`\<`InstanceSettings`\> | `undefined` | - |
 | <a id="invalidatecacheonmutation"></a> `invalidateCacheOnMutation` | `readonly` | `boolean` | `undefined` | - |
 | <a id="invite"></a> `invite` | `public` | \{ `acceptInvite`: `Promise`\<[`AcceptInviteResponse`](routes/invite.md#acceptinviteresponse)\>; `cancelInvite`: `Promise`\<`Invite`\>; `getInviteById`: `Promise`\<`Invite`\>; `getInvites`: `Promise`\<[`PaginatedInvitesResponse`](routes/invite.md#paginatedinvitesresponse)\>; `getInvitesForResource`: `Promise`\<`Invite`[]\>; `inviteUser`: `Promise`\<`Invite`\>; `requestNewInvite`: `Promise`\<\{ `kind`: `"renewal"` \| `"address"`; \}\>; `resendInvite`: `Promise`\<`Invite`\>; \} | `undefined` | - |
 | `invite.acceptInvite` | `public` | `Promise`\<[`AcceptInviteResponse`](routes/invite.md#acceptinviteresponse)\> | `undefined` | - |
@@ -220,9 +234,10 @@ Creates an instance of NuramaClient.
 | `joinLink.rollJoinLink` | `public` | `Promise`\<`JoinLink`\> | `undefined` | - |
 | `joinLink.updateJoinLink` | `public` | `Promise`\<`JoinLink`\> | `undefined` | - |
 | `joinLink.updateJoinRequestCooldown` | `public` | `Promise`\<`ProjectJoinRequest`\> | `undefined` | - |
-| <a id="knowledge"></a> `knowledge` | `public` | \{ `applyAiText`: `Promise`\<`KnowledgeItem`\>; `createItem`: `Promise`\<`KnowledgeItem`\>; `createRelease`: `Promise`\<`KnowledgeItemRelease`\>; `deleteItem`: `Promise`\<`void`\>; `followItem`: `Promise`\<`KnowledgeItem`\>; `getAiTextEstimate`: `Promise`\<`KnowledgeAiTextEstimate`\>; `getImportPreview`: `Promise`\<`KnowledgeImportPreview`\>; `getItem`: `Promise`\<`KnowledgeItem`\>; `getItemChat`: `Promise`\<`Chat`\>; `getProjectItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `getReleases`: `Promise`\<`KnowledgeItemRelease`[]\>; `getWorkspaceItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `importMarkdown`: `Promise`\<`KnowledgeItem`\>; `promoteAsset`: `Promise`\<`KnowledgeItem`\>; `runAiText`: `Promise`\<`KnowledgeAiTextProposal`\>; `tagItem`: `Promise`\<`KnowledgeItem`\>; `unfollowItem`: `Promise`\<`KnowledgeItem`\>; `untagItem`: `Promise`\<`KnowledgeItem`\>; `updateItem`: `Promise`\<`KnowledgeItem`\>; \} | `undefined` | - |
+| <a id="knowledge"></a> `knowledge` | `public` | \{ `applyAiText`: `Promise`\<`KnowledgeItem`\>; `createItem`: `Promise`\<`KnowledgeItem`\>; `createMediaUploads`: `Promise`\<`KnowledgeMediaUploadResult`[]\>; `createRelease`: `Promise`\<`KnowledgeItemRelease`\>; `deleteItem`: `Promise`\<`void`\>; `followItem`: `Promise`\<`KnowledgeItem`\>; `getAiTextEstimate`: `Promise`\<`KnowledgeAiTextEstimate`\>; `getImportPreview`: `Promise`\<`KnowledgeImportPreview`\>; `getItem`: `Promise`\<`KnowledgeItem`\>; `getItemChat`: `Promise`\<`Chat`\>; `getProjectItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `getReleases`: `Promise`\<`KnowledgeItemRelease`[]\>; `getTemplate`: `Promise`\<`KnowledgeTemplate`\>; `getTemplates`: `Promise`\<`KnowledgeTemplateSummary`[]\>; `getWorkspaceItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `importMarkdown`: `Promise`\<`KnowledgeItem`\>; `promoteAsset`: `Promise`\<`KnowledgeItem`\>; `runAiText`: `Promise`\<`KnowledgeAiTextProposal`\>; `tagItem`: `Promise`\<`KnowledgeItem`\>; `unfollowItem`: `Promise`\<`KnowledgeItem`\>; `untagItem`: `Promise`\<`KnowledgeItem`\>; `updateItem`: `Promise`\<`KnowledgeItem`\>; \} | `undefined` | - |
 | `knowledge.applyAiText` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.createItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
+| `knowledge.createMediaUploads` | `public` | `Promise`\<`KnowledgeMediaUploadResult`[]\> | `undefined` | - |
 | `knowledge.createRelease` | `public` | `Promise`\<`KnowledgeItemRelease`\> | `undefined` | - |
 | `knowledge.deleteItem` | `public` | `Promise`\<`void`\> | `undefined` | - |
 | `knowledge.followItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
@@ -232,6 +247,8 @@ Creates an instance of NuramaClient.
 | `knowledge.getItemChat` | `public` | `Promise`\<`Chat`\> | `undefined` | - |
 | `knowledge.getProjectItems` | `public` | `Promise`\<`KnowledgeItemSummary`[]\> | `undefined` | - |
 | `knowledge.getReleases` | `public` | `Promise`\<`KnowledgeItemRelease`[]\> | `undefined` | - |
+| `knowledge.getTemplate` | `public` | `Promise`\<`KnowledgeTemplate`\> | `undefined` | - |
+| `knowledge.getTemplates` | `public` | `Promise`\<`KnowledgeTemplateSummary`[]\> | `undefined` | - |
 | `knowledge.getWorkspaceItems` | `public` | `Promise`\<`KnowledgeItemSummary`[]\> | `undefined` | - |
 | `knowledge.importMarkdown` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.promoteAsset` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
@@ -5598,6 +5615,56 @@ ReturnType.updateSelf
 
 #### Methods
 
+##### createFiles()
+
+```ts
+createFiles(workspaceId, fileUploadBody): Promise<any[]>;
+```
+
+Creates a workspace-owned asset for each file and returns its upload links.
+
+###### Parameters
+
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `workspaceId` | `string` | The ID of the workspace. |
+| `fileUploadBody` | [`ProjectFileUploadBody`](routes/project.md#projectfileuploadbody) | The files, and the folder they go to. |
+
+###### Returns
+
+`Promise`\<`any`[]\>
+
+###### Inherited from
+
+```ts
+ReturnType.createFiles
+```
+
+##### createFilesFolder()
+
+```ts
+createFilesFolder(workspaceId, folderData): Promise<Folder>;
+```
+
+Creates a folder in the workspace's files.
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `workspaceId` | `string` |
+| `folderData` | [`CreateFolderData`](routes/project.md#createfolderdata) |
+
+###### Returns
+
+`Promise`\<`Folder`\>
+
+###### Inherited from
+
+```ts
+ReturnType.createFilesFolder
+```
+
 ##### createIcon()
 
 ```ts
@@ -5682,6 +5749,35 @@ The created workspace object.
 ReturnType.createWorkspace
 ```
 
+##### deleteFiles()
+
+```ts
+deleteFiles(workspaceId, deleteData): Promise<{
+  count: number;
+}>;
+```
+
+Deletes files and folders from the workspace's files, wherever they are used.
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `workspaceId` | `string` |
+| `deleteData` | [`DeleteItemsData`](routes/project.md#deleteitemsdata) |
+
+###### Returns
+
+`Promise`\<\{
+  `count`: `number`;
+\}\>
+
+###### Inherited from
+
+```ts
+ReturnType.deleteFiles
+```
+
 ##### deleteWorkspace()
 
 ```ts
@@ -5708,6 +5804,36 @@ Object confirming the status change.
 
 ```ts
 ReturnType.deleteWorkspace
+```
+
+##### getFiles()
+
+```ts
+getFiles(
+   workspaceId, 
+   path?, 
+   params?
+): Promise<PaginatedResponse<any>>;
+```
+
+Lists the folders and files at a path in the workspace's files.
+
+###### Parameters
+
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `workspaceId` | `string` | The ID of the workspace. |
+| `path?` | `string` | Folder path below the root. Omit for the root. |
+| `params?` | [`GetItemsAtPathParams`](routes/project.md#getitemsatpathparams) | Filters, sorting and paging. |
+
+###### Returns
+
+`Promise`\<[`PaginatedResponse`](routes/project.md#paginatedresponse)\<`any`\>\>
+
+###### Inherited from
+
+```ts
+ReturnType.getFiles
 ```
 
 ##### getWorkspace()
@@ -5814,6 +5940,56 @@ Started), so it isn't run again. Idempotent. Returns the workspace with `onboard
 
 ```ts
 ReturnType.markOnboarded
+```
+
+##### moveFiles()
+
+```ts
+moveFiles(workspaceId, moveData): Promise<MoveItemsResult>;
+```
+
+Moves files and folders to another folder of the workspace's files.
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `workspaceId` | `string` |
+| `moveData` | [`MoveItemsData`](routes/project.md#moveitemsdata) |
+
+###### Returns
+
+`Promise`\<[`MoveItemsResult`](routes/project.md#moveitemsresult)\>
+
+###### Inherited from
+
+```ts
+ReturnType.moveFiles
+```
+
+##### previewDeleteFiles()
+
+```ts
+previewDeleteFiles(workspaceId, deleteData): Promise<DeleteImpact>;
+```
+
+Asks what deleting these paths would reach, without deleting anything.
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `workspaceId` | `string` |
+| `deleteData` | [`DeleteItemsData`](routes/project.md#deleteitemsdata) |
+
+###### Returns
+
+`Promise`\<`DeleteImpact`\>
+
+###### Inherited from
+
+```ts
+ReturnType.previewDeleteFiles
 ```
 
 ##### updateIcon()

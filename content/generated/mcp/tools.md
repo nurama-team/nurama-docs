@@ -1,6 +1,6 @@
 # MCP tools
 
-132 tools (78 mutating).
+146 tools (87 mutating).
 
 | Tool | Mutating | Summary |
 | --- | --- | --- |
@@ -100,6 +100,19 @@
 | [create_ai_chat_topic](tools/create_ai_chat_topic.md) | yes | Create a new (empty) AI chat topic — one of Nu's LLM-assistant conversations |
 | [get_ai_chat_topic](tools/get_ai_chat_topic.md) | no | Fetch a single AI chat topic by id |
 | [update_ai_chat_topic](tools/update_ai_chat_topic.md) | yes | Rename an AI chat topic or toggle its archived state |
+| [list_project_knowledge](tools/list_project_knowledge.md) | no | List the knowledge items of a project that the caller may read: the project's own, and those its workspace shares with it |
+| [list_workspace_knowledge](tools/list_workspace_knowledge.md) | no | List a workspace's own knowledge items, drafts included: the standards a workspace keeps and shares down to its projects |
+| [get_knowledge_item](tools/get_knowledge_item.md) | no | Fetch one knowledge item with its text |
+| [list_knowledge_releases](tools/list_knowledge_releases.md) | no | List a knowledge item's numbered releases, newest first |
+| [get_knowledge_chat](tools/get_knowledge_chat.md) | no | Open the discussion attached to a knowledge item for one side of the project, and return the chat |
+| [create_knowledge_item](tools/create_knowledge_item.md) | yes | Create a knowledge item in a project, or in a workspace when `workspaceId` is given instead of `projectId` |
+| [update_knowledge_item](tools/update_knowledge_item.md) | yes | Change a knowledge item: its title, text, class, visibility, status, owner, review date or, for a workspace item, how it is shared |
+| [promote_asset_to_knowledge](tools/promote_asset_to_knowledge.md) | yes | Make a knowledge item from a document already uploaded to a project (a PDF, Word file, Markdown file and similar) |
+| [create_knowledge_release](tools/create_knowledge_release.md) | yes | Stamp the current content of a knowledge item as its next numbered release |
+| [tag_knowledge_item](tools/tag_knowledge_item.md) | yes | Put a tag on a knowledge item |
+| [untag_knowledge_item](tools/untag_knowledge_item.md) | yes | Take a tag off a knowledge item |
+| [follow_knowledge_item](tools/follow_knowledge_item.md) | yes | Follow a knowledge item as the calling identity, to be notified of its releases and changes |
+| [unfollow_knowledge_item](tools/unfollow_knowledge_item.md) | yes | Stop following a knowledge item as the calling identity |
 | [list_project_tasks](tools/list_project_tasks.md) | no | List tasks across a project, with optional filters by board, column, status, assignee, or substring search on the subject |
 | [find_similar_tasks](tools/find_similar_tasks.md) | no | Find existing tasks whose title looks like a task you are about to create — duplicate detection |
 | [list_my_tasks](tools/list_my_tasks.md) | no | List tasks assigned to the bot user (or, in DANGEROUSLY_USE_USER_JWT mode, to the human user) |
@@ -135,4 +148,5 @@
 | [delete_items_at_path](tools/delete_items_at_path.md) | yes | DESTRUCTIVE — confirm with the user before calling |
 | [delete_ai_chat_topic](tools/delete_ai_chat_topic.md) | yes | DESTRUCTIVE — confirm with the user before calling |
 | [delete_task_relation](tools/delete_task_relation.md) | yes | DESTRUCTIVE — confirm with the user before calling |
+| [delete_knowledge_item](tools/delete_knowledge_item.md) | yes | Delete a knowledge item |
 | [remove_attachment](tools/remove_attachment.md) | yes | Remove a single asset attachment from a chat message |

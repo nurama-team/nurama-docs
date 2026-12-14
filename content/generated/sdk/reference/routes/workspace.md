@@ -59,14 +59,22 @@
 
 ```ts
 function default(client): {
+  createFiles: Promise<any[]>;
+  createFilesFolder: Promise<Folder>;
   createIcon: Promise<any>;
   createLogo: Promise<any>;
   createWorkspace: Promise<any>;
+  deleteFiles: Promise<{
+     count: number;
+  }>;
   deleteWorkspace: Promise<any>;
+  getFiles: Promise<PaginatedResponse<any>>;
   getWorkspace: Promise<any>;
   listProjects: Promise<any[]>;
   listWorkspaces: Promise<any[]>;
   markOnboarded: Promise<any>;
+  moveFiles: Promise<MoveItemsResult>;
+  previewDeleteFiles: Promise<DeleteImpact>;
   updateIcon: Promise<any>;
   updateLogo: Promise<any>;
   updateSetting: Promise<any>;
@@ -88,14 +96,20 @@ An object containing the workspace methods.
 
 | Name | Type | Description |
 | ------ | ------ | ------ |
+| `createFiles()` | (`workspaceId`, `fileUploadBody`) => `Promise`\<`any`[]\> | Creates a workspace-owned asset for each file and returns its upload links. |
+| `createFilesFolder()` | (`workspaceId`, `folderData`) => `Promise`\<`Folder`\> | Creates a folder in the workspace's files. |
 | `createIcon()` | (`workspaceId`, `fileData`) => `Promise`\<`any`\> | Request signed URL data to upload a workspace icon (the small square shown in sidebars and tabs — distinct from the logo). |
 | `createLogo()` | (`workspaceId`, `fileData`) => `Promise`\<`any`\> | Request signed URL data to upload a workspace logo. Caller then multipart-uploads the file using the returned `signedUrlData` and calls `client.asset.completeUpload(...)` to finalize. |
 | `createWorkspace()` | (`data`) => `Promise`\<`any`\> | Creates a new workspace. Requires authentication. |
+| `deleteFiles()` | (`workspaceId`, `deleteData`) => `Promise`\<\{ `count`: `number`; \}\> | Deletes files and folders from the workspace's files, wherever they are used. |
 | `deleteWorkspace()` | (`workspaceId`) => `Promise`\<`any`\> | Soft-delete a workspace. All nested resources (projects, chats, assets) become inaccessible; bytes are reclaimed by the cleanup cron. |
+| `getFiles()` | ( `workspaceId`, `path?`, `params?` ) => `Promise`\<[`PaginatedResponse`](project.md#paginatedresponse)\<`any`\>\> | Lists the folders and files at a path in the workspace's files. |
 | `getWorkspace()` | (`workspaceId`) => `Promise`\<`any`\> | Retrieves a specific workspace by its ID. Requires authentication. |
 | `listProjects()` | (`workspaceId`) => `Promise`\<`any`[]\> | List the projects inside a workspace that the calling user has access to. |
 | `listWorkspaces()` | (`sortParams?`) => `Promise`\<`any`[]\> | Lists all workspaces the authenticated user has access to. Requires authentication. |
 | `markOnboarded()` | (`workspaceId`) => `Promise`\<`any`\> | Record that the workspace's owner has been through first-run onboarding (create the first project, Getting Started), so it isn't run again. Idempotent. Returns the workspace with `onboardedAt` set. |
+| `moveFiles()` | (`workspaceId`, `moveData`) => `Promise`\<[`MoveItemsResult`](project.md#moveitemsresult)\> | Moves files and folders to another folder of the workspace's files. |
+| `previewDeleteFiles()` | (`workspaceId`, `deleteData`) => `Promise`\<`DeleteImpact`\> | Asks what deleting these paths would reach, without deleting anything. |
 | `updateIcon()` | (`workspaceId`, `fileData`) => `Promise`\<`any`\> | Request signed URL data to replace the workspace icon. Same upload shape as `createIcon`. |
 | `updateLogo()` | (`workspaceId`, `fileData`) => `Promise`\<`any`\> | Request signed URL data to replace the workspace logo. Same upload shape as `createLogo`; existing logo is replaced once `completeUpload` lands. |
 | `updateSetting()` | ( `workspaceId`, `settingName`, `value` ) => `Promise`\<`any`\> | Toggle a single workspace boolean setting (e.g. an `enableX` feature flag). |

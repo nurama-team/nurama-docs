@@ -1307,6 +1307,7 @@ paths:
               - taskGeneration
               - convoSummary
               - convoTasks
+              - knowledge
               - imageRevision
               - convo
       responses:
@@ -18382,6 +18383,9 @@ paths:
         - `knowledgeEnabled` turns the Knowledge Base on or off for the
           workspace. Turning it off deletes nothing: the items are kept and are
           out of reach until it is turned back on.
+
+        - `workspaceAssetChatEnabled` opens the chat each of the workspace's own
+          files has. It is off until set, and turning it off keeps the messages.
       security:
         - oauth2:
             - workspaces:write
@@ -18427,6 +18431,7 @@ paths:
               - boardsEnabled
               - convosEnabled
               - knowledgeEnabled
+              - workspaceAssetChatEnabled
               - allowOriginalPruning
       requestBody:
         required: true
@@ -22129,6 +22134,7 @@ components:
                   - taskGeneration
                   - convoSummary
                   - convoTasks
+                  - knowledge
                   - imageRevision
                   - convo
               billedCredits:

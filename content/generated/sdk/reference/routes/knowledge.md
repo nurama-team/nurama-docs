@@ -106,6 +106,7 @@ Fields that can be changed on a knowledge item. At least one is required.
 function default(client): {
   applyAiText: Promise<KnowledgeItem>;
   createItem: Promise<KnowledgeItem>;
+  createMediaUploads: Promise<KnowledgeMediaUploadResult[]>;
   createRelease: Promise<KnowledgeItemRelease>;
   deleteItem: Promise<void>;
   followItem: Promise<KnowledgeItem>;
@@ -115,6 +116,8 @@ function default(client): {
   getItemChat: Promise<Chat>;
   getProjectItems: Promise<KnowledgeItemSummary[]>;
   getReleases: Promise<KnowledgeItemRelease[]>;
+  getTemplate: Promise<KnowledgeTemplate>;
+  getTemplates: Promise<KnowledgeTemplateSummary[]>;
   getWorkspaceItems: Promise<KnowledgeItemSummary[]>;
   importMarkdown: Promise<KnowledgeItem>;
   promoteAsset: Promise<KnowledgeItem>;
@@ -146,6 +149,7 @@ An object containing the knowledge-related methods.
 | ------ | ------ | ------ |
 | `applyAiText()` | (`knowledgeItemId`, `proposal`) => `Promise`\<`KnowledgeItem`\> | Makes a proposal from `runAiText` the item's text. |
 | `createItem()` | (`data`) => `Promise`\<`KnowledgeItem`\> | Creates a knowledge item in a project, or in a workspace when `workspaceId` is given instead of `projectId`. |
+| `createMediaUploads()` | (`knowledgeItemId`, `files`) => `Promise`\<`KnowledgeMediaUploadResult`[]\> | Starts uploading images into a project item's text. Each becomes a project file in the item's folder ("Knowledge/<title>"). Send the bytes with `asset.multipartUpload` and `asset.completeUpload`, then show the asset in an image block whose address is `knowledge-asset:<assetId>`. A result marked `referencesExistingAsset` needs no upload: the project already holds the image. |
 | `createRelease()` | (`knowledgeItemId`, `data?`) => `Promise`\<`KnowledgeItemRelease`\> | Stamps the item's current content as its next numbered release. Its project's feed shows the release and its followers are told. Refused (409) when nothing has changed since the last release. |
 | `deleteItem()` | (`knowledgeItemId`) => `Promise`\<`void`\> | Permanently deletes a knowledge item. |
 | `followItem()` | (`knowledgeItemId`) => `Promise`\<`KnowledgeItem`\> | Follows an item: the caller is told when it is changed or released. |
@@ -155,6 +159,8 @@ An object containing the knowledge-related methods.
 | `getItemChat()` | (`knowledgeItemId`, `visibility`) => `Promise`\<`Chat`\> | Opens an item's own discussion for one side: the chat is made the first time that side asks for it. Messages are then read and posted through the chat routes with the returned chat's id. It is a separate conversation from the chats of a file the item wraps. |
 | `getProjectItems()` | (`projectId`, `params?`) => `Promise`\<`KnowledgeItemSummary`[]\> | Lists the knowledge items the caller may read in a project, without their content. What the workspace shares with the project is among them, as reference items (`sourceItemId`). Instruction items come first. |
 | `getReleases()` | (`knowledgeItemId`) => `Promise`\<`KnowledgeItemRelease`[]\> | Lists an item's numbered releases, newest first. |
+| `getTemplate()` | (`templateId`) => `Promise`\<`KnowledgeTemplate`\> | Retrieves a template with its text. To start an item from it, create the item with the template's title, class and `content: { markdown }`. |
+| `getTemplates()` | () => `Promise`\<`KnowledgeTemplateSummary`[]\> | Lists the templates a new knowledge item can be started from, without their text. They are the same for every workspace. |
 | `getWorkspaceItems()` | (`workspaceId`, `params?`) => `Promise`\<`KnowledgeItemSummary`[]\> | Lists a workspace's own knowledge items, without their content but with how each is shared. Only for those who manage the workspace's knowledge. |
 | `importMarkdown()` | (`knowledgeItemId`, `options?`) => `Promise`\<`KnowledgeItem`\> | Replaces an item's text with the Markdown rendition of the file it wraps. |
 | `promoteAsset()` | (`data`) => `Promise`\<`KnowledgeItem`\> | Promotes a project document to a Reference knowledge item that wraps it. The item carries the document's extracted text and follows the asset: its body cannot be edited, and is read again when the file is replaced. |

@@ -22,6 +22,7 @@
 - [routes/credits](routes/credits.md)
 - [routes/device](routes/device.md)
 - [routes/folder](routes/folder.md)
+- [routes/instance](routes/instance.md)
 - [routes/invite](routes/invite.md)
 - [routes/joinLink](routes/joinLink.md)
 - [routes/knowledge](routes/knowledge.md)
