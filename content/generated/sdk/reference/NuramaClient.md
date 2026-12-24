@@ -195,7 +195,7 @@ Creates an instance of NuramaClient.
 | `folder.untagFolder` | `public` | `Promise`\<`Folder`\> | `undefined` | - |
 | `folder.updateFolder` | `public` | `Promise`\<`Folder`\> | `undefined` | - |
 | `folder.updateFolderIcon` | `public` | `Promise`\<`any`\> | `undefined` | - |
-| <a id="instance"></a> `instance` | `public` | \{ `addApprovedEmail`: `Promise`\<`InstanceApprovedEmail`\>; `addOwner`: `Promise`\<`InstanceOwner`\>; `getAccess`: `Promise`\<`InstanceAccess`\>; `getApprovedEmails`: `Promise`\<\{ `results`: `InstanceApprovedEmail`[]; \}\>; `getAuditLog`: `Promise`\<`InstanceAuditLogPage`\>; `getOverview`: `Promise`\<`InstanceOverview`\>; `getOwnerCandidates`: `Promise`\<\{ `results`: `InstanceOwnerCandidate`[]; \}\>; `getOwners`: `Promise`\<`InstanceOwnerList`\>; `getSettings`: `Promise`\<`InstanceSettings`\>; `refreshLicence`: `Promise`\<\{ `licence`: `InstanceLicenceDetail` \| `null`; \}\>; `removeApprovedEmail`: `Promise`\<`void`\>; `removeOwner`: `Promise`\<`void`\>; `updateSettings`: `Promise`\<`InstanceSettings`\>; \} | `undefined` | - |
+| <a id="instance"></a> `instance` | `public` | \{ `addApprovedEmail`: `Promise`\<`InstanceApprovedEmail`\>; `addOwner`: `Promise`\<`InstanceOwner`\>; `getAccess`: `Promise`\<`InstanceAccess`\>; `getApprovedEmails`: `Promise`\<\{ `results`: `InstanceApprovedEmail`[]; \}\>; `getAuditLog`: `Promise`\<`InstanceAuditLogPage`\>; `getOverview`: `Promise`\<`InstanceOverview`\>; `getOwnerCandidates`: `Promise`\<\{ `results`: `InstanceOwnerCandidate`[]; \}\>; `getOwners`: `Promise`\<`InstanceOwnerList`\>; `getSettings`: `Promise`\<`InstanceSettings`\>; `getUser`: `Promise`\<`InstanceUserDetail`\>; `getUsers`: `Promise`\<`InstancePage`\<`InstanceUser`\>\>; `getWorkspaces`: `Promise`\<`InstancePage`\<`InstanceWorkspace`\>\>; `lockUser`: `Promise`\<`InstanceUser`\>; `refreshLicence`: `Promise`\<\{ `licence`: `InstanceLicenceDetail` \| `null`; \}\>; `removeApprovedEmail`: `Promise`\<`void`\>; `removeOwner`: `Promise`\<`void`\>; `resendUserVerification`: `Promise`\<`InstanceUser`\>; `resetUserMfa`: `Promise`\<`InstanceUser`\>; `signOutUser`: `Promise`\<`InstanceUser`\>; `unlockUser`: `Promise`\<`InstanceUser`\>; `updateSettings`: `Promise`\<`InstanceSettings`\>; \} | `undefined` | - |
 | `instance.addApprovedEmail` | `public` | `Promise`\<`InstanceApprovedEmail`\> | `undefined` | - |
 | `instance.addOwner` | `public` | `Promise`\<`InstanceOwner`\> | `undefined` | - |
 | `instance.getAccess` | `public` | `Promise`\<`InstanceAccess`\> | `undefined` | - |
@@ -205,9 +205,17 @@ Creates an instance of NuramaClient.
 | `instance.getOwnerCandidates` | `public` | `Promise`\<\{ `results`: `InstanceOwnerCandidate`[]; \}\> | `undefined` | - |
 | `instance.getOwners` | `public` | `Promise`\<`InstanceOwnerList`\> | `undefined` | - |
 | `instance.getSettings` | `public` | `Promise`\<`InstanceSettings`\> | `undefined` | - |
+| `instance.getUser` | `public` | `Promise`\<`InstanceUserDetail`\> | `undefined` | - |
+| `instance.getUsers` | `public` | `Promise`\<`InstancePage`\<`InstanceUser`\>\> | `undefined` | - |
+| `instance.getWorkspaces` | `public` | `Promise`\<`InstancePage`\<`InstanceWorkspace`\>\> | `undefined` | - |
+| `instance.lockUser` | `public` | `Promise`\<`InstanceUser`\> | `undefined` | - |
 | `instance.refreshLicence` | `public` | `Promise`\<\{ `licence`: `InstanceLicenceDetail` \| `null`; \}\> | `undefined` | - |
 | `instance.removeApprovedEmail` | `public` | `Promise`\<`void`\> | `undefined` | - |
 | `instance.removeOwner` | `public` | `Promise`\<`void`\> | `undefined` | - |
+| `instance.resendUserVerification` | `public` | `Promise`\<`InstanceUser`\> | `undefined` | - |
+| `instance.resetUserMfa` | `public` | `Promise`\<`InstanceUser`\> | `undefined` | - |
+| `instance.signOutUser` | `public` | `Promise`\<`InstanceUser`\> | `undefined` | - |
+| `instance.unlockUser` | `public` | `Promise`\<`InstanceUser`\> | `undefined` | - |
 | `instance.updateSettings` | `public` | `Promise`\<`InstanceSettings`\> | `undefined` | - |
 | <a id="invalidatecacheonmutation"></a> `invalidateCacheOnMutation` | `readonly` | `boolean` | `undefined` | - |
 | <a id="invite"></a> `invite` | `public` | \{ `acceptInvite`: `Promise`\<[`AcceptInviteResponse`](routes/invite.md#acceptinviteresponse)\>; `cancelInvite`: `Promise`\<`Invite`\>; `getInviteById`: `Promise`\<`Invite`\>; `getInvites`: `Promise`\<[`PaginatedInvitesResponse`](routes/invite.md#paginatedinvitesresponse)\>; `getInvitesForResource`: `Promise`\<`Invite`[]\>; `inviteUser`: `Promise`\<`Invite`\>; `requestNewInvite`: `Promise`\<\{ `kind`: `"renewal"` \| `"address"`; \}\>; `resendInvite`: `Promise`\<`Invite`\>; \} | `undefined` | - |
@@ -234,8 +242,9 @@ Creates an instance of NuramaClient.
 | `joinLink.rollJoinLink` | `public` | `Promise`\<`JoinLink`\> | `undefined` | - |
 | `joinLink.updateJoinLink` | `public` | `Promise`\<`JoinLink`\> | `undefined` | - |
 | `joinLink.updateJoinRequestCooldown` | `public` | `Promise`\<`ProjectJoinRequest`\> | `undefined` | - |
-| <a id="knowledge"></a> `knowledge` | `public` | \{ `applyAiText`: `Promise`\<`KnowledgeItem`\>; `createItem`: `Promise`\<`KnowledgeItem`\>; `createMediaUploads`: `Promise`\<`KnowledgeMediaUploadResult`[]\>; `createRelease`: `Promise`\<`KnowledgeItemRelease`\>; `deleteItem`: `Promise`\<`void`\>; `followItem`: `Promise`\<`KnowledgeItem`\>; `getAiTextEstimate`: `Promise`\<`KnowledgeAiTextEstimate`\>; `getImportPreview`: `Promise`\<`KnowledgeImportPreview`\>; `getItem`: `Promise`\<`KnowledgeItem`\>; `getItemChat`: `Promise`\<`Chat`\>; `getProjectItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `getReleases`: `Promise`\<`KnowledgeItemRelease`[]\>; `getTemplate`: `Promise`\<`KnowledgeTemplate`\>; `getTemplates`: `Promise`\<`KnowledgeTemplateSummary`[]\>; `getWorkspaceItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `importMarkdown`: `Promise`\<`KnowledgeItem`\>; `promoteAsset`: `Promise`\<`KnowledgeItem`\>; `runAiText`: `Promise`\<`KnowledgeAiTextProposal`\>; `tagItem`: `Promise`\<`KnowledgeItem`\>; `unfollowItem`: `Promise`\<`KnowledgeItem`\>; `untagItem`: `Promise`\<`KnowledgeItem`\>; `updateItem`: `Promise`\<`KnowledgeItem`\>; \} | `undefined` | - |
+| <a id="knowledge"></a> `knowledge` | `public` | \{ `applyAiText`: `Promise`\<`KnowledgeItem`\>; `approveProposal`: `Promise`\<`KnowledgeItemUpdateResult`\>; `createItem`: `Promise`\<`KnowledgeItem`\>; `createMediaUploads`: `Promise`\<`KnowledgeMediaUploadResult`[]\>; `createRelease`: `Promise`\<`KnowledgeItemRelease`\>; `deleteItem`: `Promise`\<`void`\>; `followItem`: `Promise`\<`KnowledgeItem`\>; `getAiTextEstimate`: `Promise`\<`KnowledgeAiTextEstimate`\>; `getImportPreview`: `Promise`\<`KnowledgeImportPreview`\>; `getItem`: `Promise`\<`KnowledgeItem`\>; `getItemChat`: `Promise`\<`Chat`\>; `getProjectContext`: `Promise`\<`KnowledgeProjectContext`\>; `getProjectItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `getProposals`: `Promise`\<`KnowledgeItemProposal`[]\>; `getReleases`: `Promise`\<`KnowledgeItemRelease`[]\>; `getTemplate`: `Promise`\<`KnowledgeTemplate`\>; `getTemplates`: `Promise`\<`KnowledgeTemplateSummary`[]\>; `getWorkspaceItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `importMarkdown`: `Promise`\<`KnowledgeItem`\>; `promoteAsset`: `Promise`\<`KnowledgeItem`\>; `rejectProposal`: `Promise`\<`KnowledgeItemProposal`\>; `runAiText`: `Promise`\<`KnowledgeAiTextProposal`\>; `tagItem`: `Promise`\<`KnowledgeItem`\>; `unfollowItem`: `Promise`\<`KnowledgeItem`\>; `untagItem`: `Promise`\<`KnowledgeItem`\>; `updateItem`: `Promise`\<`KnowledgeItemUpdateResult`\>; \} | `undefined` | - |
 | `knowledge.applyAiText` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
+| `knowledge.approveProposal` | `public` | `Promise`\<`KnowledgeItemUpdateResult`\> | `undefined` | - |
 | `knowledge.createItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.createMediaUploads` | `public` | `Promise`\<`KnowledgeMediaUploadResult`[]\> | `undefined` | - |
 | `knowledge.createRelease` | `public` | `Promise`\<`KnowledgeItemRelease`\> | `undefined` | - |
@@ -245,18 +254,21 @@ Creates an instance of NuramaClient.
 | `knowledge.getImportPreview` | `public` | `Promise`\<`KnowledgeImportPreview`\> | `undefined` | - |
 | `knowledge.getItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.getItemChat` | `public` | `Promise`\<`Chat`\> | `undefined` | - |
+| `knowledge.getProjectContext` | `public` | `Promise`\<`KnowledgeProjectContext`\> | `undefined` | - |
 | `knowledge.getProjectItems` | `public` | `Promise`\<`KnowledgeItemSummary`[]\> | `undefined` | - |
+| `knowledge.getProposals` | `public` | `Promise`\<`KnowledgeItemProposal`[]\> | `undefined` | - |
 | `knowledge.getReleases` | `public` | `Promise`\<`KnowledgeItemRelease`[]\> | `undefined` | - |
 | `knowledge.getTemplate` | `public` | `Promise`\<`KnowledgeTemplate`\> | `undefined` | - |
 | `knowledge.getTemplates` | `public` | `Promise`\<`KnowledgeTemplateSummary`[]\> | `undefined` | - |
 | `knowledge.getWorkspaceItems` | `public` | `Promise`\<`KnowledgeItemSummary`[]\> | `undefined` | - |
 | `knowledge.importMarkdown` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.promoteAsset` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
+| `knowledge.rejectProposal` | `public` | `Promise`\<`KnowledgeItemProposal`\> | `undefined` | - |
 | `knowledge.runAiText` | `public` | `Promise`\<`KnowledgeAiTextProposal`\> | `undefined` | - |
 | `knowledge.tagItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.unfollowItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.untagItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
-| `knowledge.updateItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
+| `knowledge.updateItem` | `public` | `Promise`\<`KnowledgeItemUpdateResult`\> | `undefined` | - |
 | <a id="membership"></a> `membership` | `public` | \{ `addRole`: `Promise`\<`Membership`\>; `deleteMembership`: `Promise`\<`void`\>; `getMyMemberships`: `Promise`\<`Membership`[]\>; `getProjectLastSeen`: `Promise`\<[`GetLastSeenResponse`](routes/membership.md#getlastseenresponse)\>; `getProjectMemberships`: `Promise`\<`MembershipReport`\>; `getProjectMentionableUsers`: `Promise`\<`Mentionable`[]\>; `getWorkspaceLastSeen`: `Promise`\<[`GetLastSeenResponse`](routes/membership.md#getlastseenresponse)\>; `getWorkspaceMemberships`: `Promise`\<`MembershipReport`\>; `leaveResource`: `Promise`\<`void`\>; `removeRole`: `Promise`\<`Membership`\>; \} | `undefined` | - |
 | `membership.addRole` | `public` | `Promise`\<`Membership`\> | `undefined` | - |
 | `membership.deleteMembership` | `public` | `Promise`\<`void`\> | `undefined` | - |
@@ -331,8 +343,10 @@ Creates an instance of NuramaClient.
 | `socket.subscribe` | `public` | \<`T`\>(`channel`, `event`, `callback`) => `Promise`\<`void`\> | `undefined` | Subscribe to an event on a channel |
 | `socket.subscribePublic` | `public` | \<`T`\>(`publicToken`, `event`, `callback`) => `Promise`\<`void`\> | `undefined` | Subscribe to an event on a public channel Automatically connects to the public channel if not already connected |
 | `socket.unsubscribe` | `public` | (`channel`, `event`, `callback?`) => `void` | `undefined` | Stop listening for an event on a channel. If `callback` is provided, only that specific listener is removed; otherwise every listener for that event is cleared. |
-| <a id="storage"></a> `storage` | `public` | \{ `getStorageChart`: `Promise`\<[`ChartDataResponse`](routes/storage.md#chartdataresponse)\>; `getStorageRecord`: `Promise`\<[`StorageRecord`](routes/storage.md#storagerecord)\>; \} | `undefined` | - |
+| <a id="storage"></a> `storage` | `public` | \{ `getStorageBreakdown`: `Promise`\<[`StorageBreakdown`](routes/storage.md#storagebreakdown)\>; `getStorageChart`: `Promise`\<[`ChartDataResponse`](routes/storage.md#chartdataresponse)\>; `getStorageFiles`: `Promise`\<[`StorageFiles`](routes/storage.md#storagefiles)\>; `getStorageRecord`: `Promise`\<[`StorageRecord`](routes/storage.md#storagerecord)\>; \} | `undefined` | - |
+| `storage.getStorageBreakdown` | `public` | `Promise`\<[`StorageBreakdown`](routes/storage.md#storagebreakdown)\> | `undefined` | - |
 | `storage.getStorageChart` | `public` | `Promise`\<[`ChartDataResponse`](routes/storage.md#chartdataresponse)\> | `undefined` | - |
+| `storage.getStorageFiles` | `public` | `Promise`\<[`StorageFiles`](routes/storage.md#storagefiles)\> | `undefined` | - |
 | `storage.getStorageRecord` | `public` | `Promise`\<[`StorageRecord`](routes/storage.md#storagerecord)\> | `undefined` | - |
 | <a id="subscription"></a> `subscription` | `readonly` | [`SubscriptionMethods`](#subscriptionmethods) | `undefined` | - |
 | <a id="supportchat"></a> `supportChat` | `public` | \{ `createAttachment`: `Promise`\<`SupportChatCreateAttachmentResponse`\>; `getTopic`: `Promise`\<`SupportChatGetTopicResponse`\>; \} | `undefined` | - |
@@ -2769,6 +2783,7 @@ ReturnType.verifyMfa
 | <a id="fetch-1"></a> `fetch?` | (`input`, `init?`) => `Promise`\<`Response`\> | Custom fetch implementation. If not provided, will use global fetch |
 | <a id="invalidatecacheonmutation-1"></a> `invalidateCacheOnMutation?` | `boolean` | After a successful write (POST/PUT/PATCH/DELETE) to a resource, evict cached GET responses for that resource so the next read returns fresh data (read-after-write consistency). Default: true. |
 | <a id="onmaintenance"></a> `onMaintenance?` | () => `void` | Invoked when the API returns a `{ error: 'maintenance' }` body on a 418 or 503 — i.e. the site is in a maintenance window (the edge rule returns this to non-allowlisted clients; a Cloudflare WAF block can only be a 4xx, so 418 — a guaranteed-unused sentinel — is used there, while a Worker/origin can return 503). Lets an already-loaded (cached) SPA surface a maintenance message instead of failing silently. |
+| <a id="onmfasetuprequired"></a> `onMfaSetupRequired?` | () => `void` | Invoked when the API refuses a request with `mfaSetupRequired`: the instance requires two-factor authentication and this account has none. The rule can be switched on while someone is signed in, so a host that asked once at start-up learns of it here and can show its set-up screen. |
 | <a id="ontokenschanged"></a> `onTokensChanged?` | (`session`) => `void` | Invoked whenever the client's tokens change (login, MFA completion, refresh, logout, or a failed refresh clearing the session). Lets non-browser hosts (e.g. React Native) persist the session in their own secure storage; pair with `restoreSession()` on startup. Not called by `restoreSession()` itself. |
 | <a id="onunauthorized"></a> `onUnauthorized?` | (`reason?`) => `void` | Callback invoked when authentication fails and re-login is required (e.g., refresh token expired/missing). `reason.type` carries the backend error type when available — notably `emailVerificationRequired` when the refresh was rejected because the user's email-verification grace period has expired, so callers can prompt verification instead of a plain logout. |
 | <a id="refreshlocktimeoutms-1"></a> `refreshLockTimeoutMs?` | `number` | Timeout in ms for the refresh lock to prevent multiple simultaneous refreshes. Default: 5000 |
@@ -5990,6 +6005,41 @@ Asks what deleting these paths would reach, without deleting anything.
 
 ```ts
 ReturnType.previewDeleteFiles
+```
+
+##### sendFilesToProject()
+
+```ts
+sendFilesToProject(workspaceId, sendData): Promise<{
+  count: number;
+}>;
+```
+
+Sends workspace files and folders to a project of the workspace. Nothing
+is copied: the project's creator files get a reference to each file.
+`destinationPath` is a folder below the project's creator files; leave it
+out for the top folder.
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `workspaceId` | `string` |
+| `sendData` | \{ `destinationPath?`: `string`; `itemPaths`: `string`[]; `projectId`: `string`; \} |
+| `sendData.destinationPath?` | `string` |
+| `sendData.itemPaths` | `string`[] |
+| `sendData.projectId` | `string` |
+
+###### Returns
+
+`Promise`\<\{
+  `count`: `number`;
+\}\>
+
+###### Inherited from
+
+```ts
+ReturnType.sendFilesToProject
 ```
 
 ##### updateIcon()

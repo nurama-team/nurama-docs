@@ -1,6 +1,6 @@
 # MCP tools
 
-146 tools (87 mutating).
+147 tools (87 mutating).
 
 | Tool | Mutating | Summary |
 | --- | --- | --- |
@@ -100,6 +100,7 @@
 | [create_ai_chat_topic](tools/create_ai_chat_topic.md) | yes | Create a new (empty) AI chat topic — one of Nu's LLM-assistant conversations |
 | [get_ai_chat_topic](tools/get_ai_chat_topic.md) | no | Fetch a single AI chat topic by id |
 | [update_ai_chat_topic](tools/update_ai_chat_topic.md) | yes | Rename an AI chat topic or toggle its archived state |
+| [get_project_context](tools/get_project_context.md) | no | Get what you should know before working on a project, in one call: the text of the team's standing instructions (brand voice, review criteria, formats) and an index of its reference material |
 | [list_project_knowledge](tools/list_project_knowledge.md) | no | List the knowledge items of a project that the caller may read: the project's own, and those its workspace shares with it |
 | [list_workspace_knowledge](tools/list_workspace_knowledge.md) | no | List a workspace's own knowledge items, drafts included: the standards a workspace keeps and shares down to its projects |
 | [get_knowledge_item](tools/get_knowledge_item.md) | no | Fetch one knowledge item with its text |

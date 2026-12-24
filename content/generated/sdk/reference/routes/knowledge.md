@@ -16,7 +16,6 @@ Data required to create a knowledge item.
 
 | Property | Type | Description |
 | ------ | ------ | ------ |
-| <a id="appliesto"></a> `appliesTo?` | `string`[] | Free-form tags saying what the item applies to |
 | <a id="content"></a> `content?` | `Partial`\<`KnowledgeContent`\> | The document and its Markdown rendition |
 | <a id="knowledgeclass"></a> `knowledgeClass?` | `KnowledgeClass` | Defaults to `reference` |
 | <a id="ownerid"></a> `ownerId?` | `string` | Defaults to the caller. Needs the right to verify. |
@@ -105,6 +104,7 @@ Fields that can be changed on a knowledge item. At least one is required.
 ```ts
 function default(client): {
   applyAiText: Promise<KnowledgeItem>;
+  approveProposal: Promise<KnowledgeItemUpdateResult>;
   createItem: Promise<KnowledgeItem>;
   createMediaUploads: Promise<KnowledgeMediaUploadResult[]>;
   createRelease: Promise<KnowledgeItemRelease>;
@@ -114,18 +114,21 @@ function default(client): {
   getImportPreview: Promise<KnowledgeImportPreview>;
   getItem: Promise<KnowledgeItem>;
   getItemChat: Promise<Chat>;
+  getProjectContext: Promise<KnowledgeProjectContext>;
   getProjectItems: Promise<KnowledgeItemSummary[]>;
+  getProposals: Promise<KnowledgeItemProposal[]>;
   getReleases: Promise<KnowledgeItemRelease[]>;
   getTemplate: Promise<KnowledgeTemplate>;
   getTemplates: Promise<KnowledgeTemplateSummary[]>;
   getWorkspaceItems: Promise<KnowledgeItemSummary[]>;
   importMarkdown: Promise<KnowledgeItem>;
   promoteAsset: Promise<KnowledgeItem>;
+  rejectProposal: Promise<KnowledgeItemProposal>;
   runAiText: Promise<KnowledgeAiTextProposal>;
   tagItem: Promise<KnowledgeItem>;
   unfollowItem: Promise<KnowledgeItem>;
   untagItem: Promise<KnowledgeItem>;
-  updateItem: Promise<KnowledgeItem>;
+  updateItem: Promise<KnowledgeItemUpdateResult>;
 };
 ```
 
@@ -148,6 +151,7 @@ An object containing the knowledge-related methods.
 | Name | Type | Description |
 | ------ | ------ | ------ |
 | `applyAiText()` | (`knowledgeItemId`, `proposal`) => `Promise`\<`KnowledgeItem`\> | Makes a proposal from `runAiText` the item's text. |
+| `approveProposal()` | ( `knowledgeItemId`, `proposalId`, `data?` ) => `Promise`\<`KnowledgeItemUpdateResult`\> | Approves a proposed change: it becomes the item's content. Only in a person's own session. |
 | `createItem()` | (`data`) => `Promise`\<`KnowledgeItem`\> | Creates a knowledge item in a project, or in a workspace when `workspaceId` is given instead of `projectId`. |
 | `createMediaUploads()` | (`knowledgeItemId`, `files`) => `Promise`\<`KnowledgeMediaUploadResult`[]\> | Starts uploading images into a project item's text. Each becomes a project file in the item's folder ("Knowledge/<title>"). Send the bytes with `asset.multipartUpload` and `asset.completeUpload`, then show the asset in an image block whose address is `knowledge-asset:<assetId>`. A result marked `referencesExistingAsset` needs no upload: the project already holds the image. |
 | `createRelease()` | (`knowledgeItemId`, `data?`) => `Promise`\<`KnowledgeItemRelease`\> | Stamps the item's current content as its next numbered release. Its project's feed shows the release and its followers are told. Refused (409) when nothing has changed since the last release. |
@@ -157,15 +161,18 @@ An object containing the knowledge-related methods.
 | `getImportPreview()` | (`knowledgeItemId`) => `Promise`\<`KnowledgeImportPreview`\> | What importing the Markdown rendition of the file an item wraps would do: the rendition, its grade and warnings, and what would be cut off. |
 | `getItem()` | (`knowledgeItemId`) => `Promise`\<`KnowledgeItem`\> | Retrieves a knowledge item with its content. |
 | `getItemChat()` | (`knowledgeItemId`, `visibility`) => `Promise`\<`Chat`\> | Opens an item's own discussion for one side: the chat is made the first time that side asks for it. Messages are then read and posted through the chat routes with the returned chat's id. It is a separate conversation from the chats of a file the item wraps. |
+| `getProjectContext()` | (`projectId`, `params?`) => `Promise`\<`KnowledgeProjectContext`\> | What an assistant should know before working on a project, in one answer: the text of its standing instructions and an index of its reference items. Drafts are never included. |
 | `getProjectItems()` | (`projectId`, `params?`) => `Promise`\<`KnowledgeItemSummary`[]\> | Lists the knowledge items the caller may read in a project, without their content. What the workspace shares with the project is among them, as reference items (`sourceItemId`). Instruction items come first. |
+| `getProposals()` | (`knowledgeItemId`, `params?`) => `Promise`\<`KnowledgeItemProposal`[]\> | Lists the changes to an Instruction item that wait, or waited, for approval, newest first. |
 | `getReleases()` | (`knowledgeItemId`) => `Promise`\<`KnowledgeItemRelease`[]\> | Lists an item's numbered releases, newest first. |
 | `getTemplate()` | (`templateId`) => `Promise`\<`KnowledgeTemplate`\> | Retrieves a template with its text. To start an item from it, create the item with the template's title, class and `content: { markdown }`. |
 | `getTemplates()` | () => `Promise`\<`KnowledgeTemplateSummary`[]\> | Lists the templates a new knowledge item can be started from, without their text. They are the same for every workspace. |
 | `getWorkspaceItems()` | (`workspaceId`, `params?`) => `Promise`\<`KnowledgeItemSummary`[]\> | Lists a workspace's own knowledge items, without their content but with how each is shared. Only for those who manage the workspace's knowledge. |
 | `importMarkdown()` | (`knowledgeItemId`, `options?`) => `Promise`\<`KnowledgeItem`\> | Replaces an item's text with the Markdown rendition of the file it wraps. |
 | `promoteAsset()` | (`data`) => `Promise`\<`KnowledgeItem`\> | Promotes a project document to a Reference knowledge item that wraps it. The item carries the document's extracted text and follows the asset: its body cannot be edited, and is read again when the file is replaced. |
+| `rejectProposal()` | ( `knowledgeItemId`, `proposalId`, `data?` ) => `Promise`\<`KnowledgeItemProposal`\> | Rejects a proposed change. The item is unchanged. Only in a person's own session. |
 | `runAiText()` | (`knowledgeItemId`, `source`) => `Promise`\<`KnowledgeAiTextProposal`\> | Has Nu restructure an item's text as Markdown. Bills the workspace and returns a proposal; the item is not changed until it is applied. |
 | `tagItem()` | (`knowledgeItemId`, `tagId`) => `Promise`\<`KnowledgeItem`\> | Files an item under a tag: one of its project's tags, or of the workspace's for a workspace item. Tags are not content, so a verified item stays verified. |
 | `unfollowItem()` | (`knowledgeItemId`) => `Promise`\<`KnowledgeItem`\> | Stops following an item. |
 | `untagItem()` | (`knowledgeItemId`, `tagId`) => `Promise`\<`KnowledgeItem`\> | Takes a tag off an item. |
-| `updateItem()` | (`knowledgeItemId`, `data`) => `Promise`\<`KnowledgeItem`\> | Updates a knowledge item. |
+| `updateItem()` | (`knowledgeItemId`, `data`) => `Promise`\<`KnowledgeItemUpdateResult`\> | Updates a knowledge item. |

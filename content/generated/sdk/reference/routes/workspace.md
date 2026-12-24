@@ -75,6 +75,9 @@ function default(client): {
   markOnboarded: Promise<any>;
   moveFiles: Promise<MoveItemsResult>;
   previewDeleteFiles: Promise<DeleteImpact>;
+  sendFilesToProject: Promise<{
+     count: number;
+  }>;
   updateIcon: Promise<any>;
   updateLogo: Promise<any>;
   updateSetting: Promise<any>;
@@ -110,6 +113,7 @@ An object containing the workspace methods.
 | `markOnboarded()` | (`workspaceId`) => `Promise`\<`any`\> | Record that the workspace's owner has been through first-run onboarding (create the first project, Getting Started), so it isn't run again. Idempotent. Returns the workspace with `onboardedAt` set. |
 | `moveFiles()` | (`workspaceId`, `moveData`) => `Promise`\<[`MoveItemsResult`](project.md#moveitemsresult)\> | Moves files and folders to another folder of the workspace's files. |
 | `previewDeleteFiles()` | (`workspaceId`, `deleteData`) => `Promise`\<`DeleteImpact`\> | Asks what deleting these paths would reach, without deleting anything. |
+| `sendFilesToProject()` | (`workspaceId`, `sendData`) => `Promise`\<\{ `count`: `number`; \}\> | Sends workspace files and folders to a project of the workspace. Nothing is copied: the project's creator files get a reference to each file. `destinationPath` is a folder below the project's creator files; leave it out for the top folder. |
 | `updateIcon()` | (`workspaceId`, `fileData`) => `Promise`\<`any`\> | Request signed URL data to replace the workspace icon. Same upload shape as `createIcon`. |
 | `updateLogo()` | (`workspaceId`, `fileData`) => `Promise`\<`any`\> | Request signed URL data to replace the workspace logo. Same upload shape as `createLogo`; existing logo is replaced once `completeUpload` lands. |
 | `updateSetting()` | ( `workspaceId`, `settingName`, `value` ) => `Promise`\<`any`\> | Toggle a single workspace boolean setting (e.g. an `enableX` feature flag). |

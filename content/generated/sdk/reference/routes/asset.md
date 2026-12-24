@@ -43,13 +43,13 @@
 | <a id="inheritanceid"></a> `inheritanceId?` | `string` \| `null` | ID of the inheritance object associated with this asset. **Format** objectId | `Omit.inheritanceId` |
 | <a id="keeporiginal"></a> `keepOriginal?` | `boolean` | True when the asset is exempt from pruning. | `Omit.keepOriginal` |
 | <a id="keypath"></a> `keyPath` | `string` | The path used by the file system (like an S3 bucket) for the asset. | `Omit.keyPath` |
-| <a id="mediatype"></a> `mediaType` | `"image"` \| `"video"` \| `"audio"` \| `"3d"` \| `"document"` \| `"file"` | The media type of the asset. | `Omit.mediaType` |
+| <a id="mediatype"></a> `mediaType` | `"image"` \| `"video"` \| `"audio"` \| `"document"` \| `"3d"` \| `"file"` | The media type of the asset. | `Omit.mediaType` |
 | <a id="meta"></a> `meta?` | `Record`\<`string`, `any`\> | Additional metadata for the asset. **Default** `{}` | `Omit.meta` |
 | <a id="name"></a> `name` | `string` | The name of the asset used on the platform. | `Omit.name` |
 | <a id="originalextension"></a> `originalExtension?` | `string` \| `null` | Lower-case extension of the original file, without the dot. | `Omit.originalExtension` |
 | <a id="originalname"></a> `originalName?` | `string` \| `null` | The file name the original was uploaded under. Unlike `name` it does not change when the asset is renamed. Best effort for assets uploaded before it was recorded. | `Omit.originalName` |
 | <a id="originalsizeinbytes"></a> `originalSizeInBytes?` | `number` \| `null` | Size of the original file in bytes. Unlike `sizeInBytes`, which totals every file the asset holds, this is the upload alone. | `Omit.originalSizeInBytes` |
-| <a id="originalstate"></a> `originalState?` | `"stored"` \| `"pruneRequested"` \| `"pruning"` \| `"pruned"` \| `"restoring"` | Where the original file is: `stored` while it is in storage, otherwise pruned or in transition. `restoring`: a pruned original is being re-attached — uploaded, or verified against its recorded hash. | `Omit.originalState` |
+| <a id="originalstate"></a> `originalState?` | `"stored"` \| `"pruning"` \| `"restoring"` \| `"pruned"` \| `"pruneRequested"` | Where the original file is: `stored` while it is in storage, otherwise pruned or in transition. `restoring`: a pruned original is being re-attached — uploaded, or verified against its recorded hash. | `Omit.originalState` |
 | <a id="ownerresourceid"></a> `ownerResourceId` | `string` | The id of the resource that the asset is attached to. **Format** objectId | `Omit.ownerResourceId` |
 | <a id="ownerresourcetype"></a> `ownerResourceType` | `"project"` \| `"chatMessage"` \| `"user"` | The type of the owner resource. | `Omit.ownerResourceType` |
 | <a id="processingcompletedat"></a> `processingCompletedAt?` | `number` \| `null` | When post-processing finished (Unix ms), or null while it is running or has not run. | `Omit.processingCompletedAt` |

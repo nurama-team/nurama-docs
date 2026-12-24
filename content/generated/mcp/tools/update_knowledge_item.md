@@ -2,7 +2,7 @@
 
 > **Mutating** — this tool writes to Nurama.
 
-Change a knowledge item: its title, text, class, visibility, status, owner, review date or, for a workspace item, how it is shared. Send only the fields to change; at least one is required. WRITE OPERATION. `markdown` replaces the whole text, so fetch the item with `get_knowledge_item` first and send back the full edited text, with its `currentRevisionId` as `baseRevisionId` so a save over a newer edit by someone else is refused. Editing the title or text of a verified item returns it to `needsReview` unless the caller may verify. An item that follows a workspace original is locked: the only change allowed is `detached: true`, sent alone. A static page made from a file takes no `markdown`; its text changes when the file is replaced.
+Change a knowledge item: its title, text, class, visibility, status, owner, review date or, for a workspace item, how it is shared. Send only the fields to change; at least one is required. WRITE OPERATION. `markdown` replaces the whole text, so fetch the item with `get_knowledge_item` first and send back the full edited text, with its `currentRevisionId` as `baseRevisionId` so a save over a newer edit by someone else is refused. Editing the title or text of a verified item returns it to `needsReview` unless the caller may verify. An Instruction item that is not a draft is in effect for every assistant, so you cannot change it directly: send the new `title` or `markdown` on their own (with `note` and `baseRevisionId`) and the change is kept as a `proposal` for a person to approve. The result then shows the item unchanged with that `proposal`; tell the user it is waiting. Changing such an item's class, status or visibility, or putting a draft Instruction item into effect, is refused: a person does that in Nurama. An item that follows a workspace original is locked: the only change allowed is `detached: true`, sent alone. A static page made from a file takes no `markdown`; its text changes when the file is replaced.
 
 ## Input
 
@@ -13,7 +13,6 @@ Change a knowledge item: its title, text, class, visibility, status, owner, revi
 | `knowledgeClass` | `"instruction"` \\| `"reference"` | no | `instruction` for rules people and AI should follow, `reference` for background material. |
 | `visibility` | array of `"creator"` \\| `"reviewer"` | no | Which sides of the project may read the item. Must include `creator`. An item that wraps a file can include `reviewer` only when the file is published to reviewers. |
 | `markdown` | string | no | The text as Markdown: headings, paragraphs, lists, tables, quotes and fenced code. Replaces the whole text. An image line already in the text must be sent back unchanged to keep the image. |
-| `appliesTo` | array of string | no | Short free-form labels saying what the item applies to (for example `video`, `onboarding`). |
 | `status` | `"draft"` \\| `"verified"` \\| `"needsReview"` | no | `verified` needs the right to verify. |
 | `ownerId` | string | no | UUID of the user who answers for the item. Needs the right to verify. |
 | `reviewBy` | string \\| null | no | ISO date by which the item should be reviewed again, or null to clear it. Needs the right to verify. |
@@ -65,15 +64,6 @@ Change a knowledge item: its title, text, class, visibility, status, owner, revi
     "markdown": {
       "type": "string",
       "description": "The text as Markdown: headings, paragraphs, lists, tables, quotes and fenced code. Replaces the whole text. An image line already in the text must be sent back unchanged to keep the image."
-    },
-    "appliesTo": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "minLength": 1
-      },
-      "uniqueItems": true,
-      "description": "Short free-form labels saying what the item applies to (for example `video`, `onboarding`)."
     },
     "status": {
       "type": "string",

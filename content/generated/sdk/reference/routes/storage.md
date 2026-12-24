@@ -31,15 +31,122 @@
 
 ***
 
+### StorageBreakdown
+
+What a workspace's or project's storage is made of. The categories add up to `totalBytes`.
+
+#### Properties
+
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="categories"></a> `categories` | [`StorageBreakdownCategory`](#storagebreakdowncategory)[] | Largest first; a category with nothing in it is left out. |
+| <a id="otherprojects"></a> `otherProjects?` | \{ `bytes`: `number`; `count`: `number`; `projects`: `number`; \} | Workspace only: every project beyond those listed, as one figure. |
+| `otherProjects.bytes` | `number` | - |
+| `otherProjects.count` | `number` | - |
+| `otherProjects.projects` | `number` | - |
+| <a id="outsideprojects"></a> `outsideProjects?` | \{ `bytes`: `number`; `count`: `number`; \} | Workspace only: storage in no project, such as Team Chat attachments and recordings. |
+| `outsideProjects.bytes` | `number` | - |
+| `outsideProjects.count` | `number` | - |
+| <a id="projects"></a> `projects?` | [`StorageBreakdownProject`](#storagebreakdownproject)[] | Workspace only: the projects holding the most, largest first. |
+| <a id="resourceid"></a> `resourceId` | `string` | - |
+| <a id="resourcetype"></a> `resourceType` | `"project"` \| `"workspace"` | - |
+| <a id="totalbytes"></a> `totalBytes` | `number` | - |
+
+***
+
+### StorageBreakdownCategory
+
+#### Properties
+
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="bytes"></a> `bytes` | `number` | - |
+| <a id="count"></a> `count` | `number` | - |
+| <a id="key"></a> `key` | [`StorageBreakdownCategoryKey`](#storagebreakdowncategorykey-1) | - |
+| <a id="originalbytes"></a> `originalBytes` | `number` | The part that is original files: what pruning would free. |
+| <a id="processedbytes"></a> `processedBytes` | `number` | The rest: streams, previews, thumbnails. |
+
+***
+
+### StorageBreakdownProject
+
+#### Properties
+
+| Property | Type |
+| ------ | ------ |
+| <a id="bytes-1"></a> `bytes` | `number` |
+| <a id="count-1"></a> `count` | `number` |
+| <a id="id"></a> `id` | `string` |
+| <a id="name"></a> `name` | `string` \| `null` |
+| <a id="slug"></a> `slug` | `string` \| `null` |
+| <a id="status"></a> `status` | `string` \| `null` |
+
+***
+
+### StorageFile
+
+#### Properties
+
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="bytes-2"></a> `bytes` | `number` | - |
+| <a id="category"></a> `category` | `string` | As in the breakdown: `video`, `image`, `attachment`, `convoRecording`… |
+| <a id="createdat"></a> `createdAt` | `string` | - |
+| <a id="creator"></a> `creator` | \| \{ `id`: `string`; `name`: `string` \| `null`; \} \| `null` | - |
+| <a id="folder"></a> `folder` | `string` \| `null` | The folders the file is in; null at the top level or with no address. |
+| <a id="id-1"></a> `id` | `string` | - |
+| <a id="keeporiginal"></a> `keepOriginal` | `boolean` | Protected from pruning. |
+| <a id="mediatype"></a> `mediaType` | `string` | - |
+| <a id="name-1"></a> `name` | `string` | - |
+| <a id="originalbytes-1"></a> `originalBytes` | `number` | The original file, where it is still stored: what pruning would free. |
+| <a id="originalstate"></a> `originalState` | `string` | `stored`, `pruneRequested`, `pruning`, `pruned` or `restoring`. |
+| <a id="processedbytes-1"></a> `processedBytes` | `number` | - |
+| <a id="thumbnails"></a> `thumbnails` | \{ `functionType`: `"thumbnail"` \| `"customThumbnail"`; `id?`: `string`; `keyPath`: `string`; `meta?`: `Record`\<`string`, `unknown`\> \| `null`; `sizeInBytes?`: `number`; `status?`: `string`; \}[] | The file's active thumbnails, custom ones included, as the asset holds them. |
+| <a id="visibility"></a> `visibility` | `string`[] | - |
+
+***
+
+### StorageFiles
+
+A project's files in the order asked for. `total` and `totalBytes` are of every file matching.
+
+#### Properties
+
+| Property | Type |
+| ------ | ------ |
+| <a id="category-1"></a> `category` | `string` \| `null` |
+| <a id="files"></a> `files` | [`StorageFile`](#storagefile)[] |
+| <a id="original"></a> `original` | [`StorageFilesOriginal`](#storagefilesoriginal-1) \| `null` |
+| <a id="resourceid-1"></a> `resourceId` | `string` |
+| <a id="resourcetype-1"></a> `resourceType` | `"project"` |
+| <a id="sort"></a> `sort` | [`StorageFilesSort`](#storagefilessort-1) |
+| <a id="total"></a> `total` | `number` |
+| <a id="totalbytes-1"></a> `totalBytes` | `number` |
+
+***
+
+### StorageFilesParams
+
+#### Properties
+
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="category-2"></a> `category?` | `string` | Only files of this category, as the breakdown names them. |
+| <a id="limit"></a> `limit?` | `number` | How many to return: 50 unless given, 200 at most. |
+| <a id="original-1"></a> `original?` | [`StorageFilesOriginal`](#storagefilesoriginal-1) | Only files whose original is in this state. |
+| <a id="sort-1"></a> `sort?` | [`StorageFilesSort`](#storagefilessort-1) | `size` (default) is everything stored for a file; `original` is what pruning would free. |
+
+***
+
 ### StorageRecord
 
 #### Properties
 
 | Property | Type |
 | ------ | ------ |
-| <a id="id"></a> `id` | `string` |
-| <a id="resourceid"></a> `resourceId` | `string` |
-| <a id="resourcetype"></a> `resourceType` | [`ResourceType`](#resourcetype-1) |
+| <a id="id-2"></a> `id` | `string` |
+| <a id="resourceid-2"></a> `resourceId` | `string` |
+| <a id="resourcetype-2"></a> `resourceType` | [`ResourceType`](#resourcetype-3) |
 | <a id="sizeinbytes"></a> `sizeInBytes` | `number` |
 
 ## Type Aliases
@@ -60,6 +167,45 @@ type ResourceType = "user" | "workspace" | "project" | "chat" | "asset";
 
 ***
 
+### StorageBreakdownCategoryKey
+
+```ts
+type StorageBreakdownCategoryKey = 
+  | "video"
+  | "audio"
+  | "image"
+  | "document"
+  | "3d"
+  | "file"
+  | "convoRecording"
+  | "attachment"
+  | "temporary"
+  | "branding"
+  | "other";
+```
+
+One kind of thing using storage.
+
+***
+
+### StorageFilesOriginal
+
+```ts
+type StorageFilesOriginal = "stored" | "protected" | "pruning" | "restoring" | "pruned" | "none";
+```
+
+What can be said of a file's original: `stored` is stored and free to prune; `none` is a file with no separate original.
+
+***
+
+### StorageFilesSort
+
+```ts
+type StorageFilesSort = "size" | "original" | "processed" | "newest" | "oldest";
+```
+
+***
+
 ### StorageMethods
 
 ```ts
@@ -72,7 +218,9 @@ type StorageMethods = ReturnType<typeof default>;
 
 ```ts
 function default(client): {
+  getStorageBreakdown: Promise<StorageBreakdown>;
   getStorageChart: Promise<ChartDataResponse>;
+  getStorageFiles: Promise<StorageFiles>;
   getStorageRecord: Promise<StorageRecord>;
 };
 ```
@@ -91,5 +239,7 @@ An object containing the storage-related methods.
 
 | Name | Type | Description |
 | ------ | ------ | ------ |
+| `getStorageBreakdown()` | (`resourceType`, `resourceId`) => `Promise`\<[`StorageBreakdown`](#storagebreakdown)\> | What a workspace's or project's storage is made of, by category. The categories add up to the figure the storage quota is checked against. Requires `canGetWorkspaceStorage` or `canGetProjectStorage` on the resource. |
 | `getStorageChart()` | ( `resourceType`, `resourceId`, `params?` ) => `Promise`\<[`ChartDataResponse`](#chartdataresponse)\> | Retrieves storage usage chart data for a specific resource. Requires authentication and permission. |
+| `getStorageFiles()` | (`projectId`, `params?`) => `Promise`\<[`StorageFiles`](#storagefiles)\> | A project's files, largest first unless asked otherwise. Lists the assets the storage breakdown counts. At most 200 come back; `total` and `totalBytes` are of every file matching. Requires permission to read the project's storage. |
 | `getStorageRecord()` | (`resourceType`, `resourceId`) => `Promise`\<[`StorageRecord`](#storagerecord)\> | Retrieves the latest storage record for a specific resource. Requires authentication and permission. |

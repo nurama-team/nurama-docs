@@ -25,11 +25,19 @@ function default(client): {
   }>;
   getOwners: Promise<InstanceOwnerList>;
   getSettings: Promise<InstanceSettings>;
+  getUser: Promise<InstanceUserDetail>;
+  getUsers: Promise<InstancePage<InstanceUser>>;
+  getWorkspaces: Promise<InstancePage<InstanceWorkspace>>;
+  lockUser: Promise<InstanceUser>;
   refreshLicence: Promise<{
      licence: InstanceLicenceDetail | null;
   }>;
   removeApprovedEmail: Promise<void>;
   removeOwner: Promise<void>;
+  resendUserVerification: Promise<InstanceUser>;
+  resetUserMfa: Promise<InstanceUser>;
+  signOutUser: Promise<InstanceUser>;
+  unlockUser: Promise<InstanceUser>;
   updateSettings: Promise<InstanceSettings>;
 };
 ```
@@ -58,7 +66,15 @@ answer 404.
 | `getOwnerCandidates()` | (`params?`) => `Promise`\<\{ `results`: `InstanceOwnerCandidate`[]; \}\> | Accounts that could be made an owner: active people who are not one already. |
 | `getOwners()` | () => `Promise`\<`InstanceOwnerList`\> | - |
 | `getSettings()` | () => `Promise`\<`InstanceSettings`\> | - |
+| `getUser()` | (`userId`) => `Promise`\<`InstanceUserDetail`\> | One account, with the workspaces and projects it belongs to. |
+| `getUsers()` | (`params?`) => `Promise`\<`InstancePage`\<`InstanceUser`\>\> | The people with an account on the instance, newest first. Bots are left out. |
+| `getWorkspaces()` | (`params?`) => `Promise`\<`InstancePage`\<`InstanceWorkspace`\>\> | The workspaces on the instance, with owners, counts and size. |
+| `lockUser()` | (`userId`) => `Promise`\<`InstanceUser`\> | Signs the account out everywhere and stops it signing in. Refused for your own account and for an owner. |
 | `refreshLicence()` | () => `Promise`\<\{ `licence`: `InstanceLicenceDetail` \| `null`; \}\> | Fetches the instance's licence from Nurama now. Rejects when it could not be fetched. |
 | `removeApprovedEmail()` | (`approvedEmailId`) => `Promise`\<`void`\> | - |
 | `removeOwner()` | (`userId`) => `Promise`\<`void`\> | Refused for an owner the operator named, and for the last owner. |
+| `resendUserVerification()` | (`userId`) => `Promise`\<`InstanceUser`\> | Sends the account's verification email again. Refused once the address is verified. |
+| `resetUserMfa()` | (`userId`) => `Promise`\<`InstanceUser`\> | Clears the account's two-factor authentication so it can be set up again. Refused for your own account. |
+| `signOutUser()` | (`userId`) => `Promise`\<`InstanceUser`\> | Signs the account out on every device; it can sign in again at once. Refused for your own account. |
+| `unlockUser()` | (`userId`) => `Promise`\<`InstanceUser`\> | - |
 | `updateSettings()` | (`body`) => `Promise`\<`InstanceSettings`\> | - |

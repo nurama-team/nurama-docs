@@ -414,6 +414,9 @@
         "convoMentionsSuggested": {
           "$ref": "#/components/messages/convoMentionsSuggested"
         },
+        "convoRemoved": {
+          "$ref": "#/components/messages/convoRemoved"
+        },
         "convoTasksSuggested": {
           "$ref": "#/components/messages/convoTasksSuggested"
         },
@@ -874,6 +877,9 @@
         "convoMentionsSuggested": {
           "$ref": "#/components/messages/convoMentionsSuggested"
         },
+        "convoRemoved": {
+          "$ref": "#/components/messages/convoRemoved"
+        },
         "convoTasksSuggested": {
           "$ref": "#/components/messages/convoTasksSuggested"
         },
@@ -970,7 +976,7 @@
       "address": "/chat/{resourceId}",
       "title": "Collab session namespace",
       "summary": "Real-time collaboration relay (cursors, drawing, presenter control) between the sockets of one chat.",
-      "description": "The relay runs on namespaces starting with `/chat/`; the same connection also receives the notification events of the resource namespace. Relayed payloads are enriched server-side with the authenticated user identity, so client supplied identity keys are overwritten.",
+      "description": "The relay runs on namespaces starting with `/chat/`, `/canvas/`; the same connection also receives the notification events of the resource namespace. Relayed payloads are enriched server-side with the authenticated user identity, so client supplied identity keys are overwritten.",
       "parameters": {
         "resourceId": {
           "description": "UUID of the chat."
@@ -1021,6 +1027,18 @@
         },
         "collab-playback-sync-rejected": {
           "$ref": "#/components/messages/collab-playback-sync-rejected"
+        },
+        "collab-focus": {
+          "$ref": "#/components/messages/collab-focus"
+        },
+        "collab-viewport": {
+          "$ref": "#/components/messages/collab-viewport"
+        },
+        "collab-session": {
+          "$ref": "#/components/messages/collab-session"
+        },
+        "collab-join-rejected": {
+          "$ref": "#/components/messages/collab-join-rejected"
         },
         "collab-presentation-sync": {
           "$ref": "#/components/messages/collab-presentation-sync"
@@ -1455,6 +1473,9 @@
         },
         {
           "$ref": "#/channels/resource/messages/convoMentionsSuggested"
+        },
+        {
+          "$ref": "#/channels/resource/messages/convoRemoved"
         },
         {
           "$ref": "#/channels/resource/messages/convoTasksSuggested"
@@ -1902,6 +1923,9 @@
         },
         {
           "$ref": "#/channels/public/messages/convoMentionsSuggested"
+        },
+        {
+          "$ref": "#/channels/public/messages/convoRemoved"
         },
         {
           "$ref": "#/channels/public/messages/convoTasksSuggested"
@@ -2520,6 +2544,111 @@
         }
       ],
       "x-socket-event": "collab:playback-sync:rejected"
+    },
+    "send-collab-focus": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/collab"
+      },
+      "title": "Emit collab:focus",
+      "summary": "Canvas only: which tile the presenter has open, broadcast to the other members of the board's session.",
+      "description": "Accepted on /canvas/{canvasLayoutId} namespaces only, and only from the current presenter socket; other senders receive collab:playback-sync:rejected instead and nothing is relayed. Client -> server -> all other sockets that joined the board's session. The server rebuilds the payload from itemId and filled, then appends the authenticated user identity (userId, displayName, color, avatarUrl) and a timestamp. The focus is stored as the session's state and replayed to late joiners on collab:presenter-state; a change of tile resets the stored playback. On a canvas every collab:playback-sync carries the same itemId, and one for any other tile is dropped.",
+      "messages": [
+        {
+          "$ref": "#/channels/collab/messages/collab-focus"
+        }
+      ],
+      "x-socket-event": "collab:focus"
+    },
+    "receive-collab-focus": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/collab"
+      },
+      "title": "Receive collab:focus",
+      "summary": "Canvas only: which tile the presenter has open, broadcast to the other members of the board's session.",
+      "description": "Accepted on /canvas/{canvasLayoutId} namespaces only, and only from the current presenter socket; other senders receive collab:playback-sync:rejected instead and nothing is relayed. Client -> server -> all other sockets that joined the board's session. The server rebuilds the payload from itemId and filled, then appends the authenticated user identity (userId, displayName, color, avatarUrl) and a timestamp. The focus is stored as the session's state and replayed to late joiners on collab:presenter-state; a change of tile resets the stored playback. On a canvas every collab:playback-sync carries the same itemId, and one for any other tile is dropped.",
+      "messages": [
+        {
+          "$ref": "#/channels/collab/messages/collab-focus"
+        }
+      ],
+      "x-socket-event": "collab:focus"
+    },
+    "send-collab-viewport": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/collab"
+      },
+      "title": "Emit collab:viewport",
+      "summary": "Canvas only: the part of the board the presenter sees, broadcast to the other members of the board's session.",
+      "description": "Accepted on /canvas/{canvasLayoutId} namespaces only, and only from the current presenter socket; anyone else's is dropped without an answer. Client -> server -> all other sockets that joined the board's session. The server rebuilds the payload from x, y, width and height, each a bounded finite number, and appends the presenter's userId and a timestamp. The rectangle is stored and handed to late joiners as view on collab:presenter-state. On a canvas collab:cursor-move carries x and y in the same world coordinates rather than percentages of an asset.",
+      "messages": [
+        {
+          "$ref": "#/channels/collab/messages/collab-viewport"
+        }
+      ],
+      "x-socket-event": "collab:viewport"
+    },
+    "receive-collab-viewport": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/collab"
+      },
+      "title": "Receive collab:viewport",
+      "summary": "Canvas only: the part of the board the presenter sees, broadcast to the other members of the board's session.",
+      "description": "Accepted on /canvas/{canvasLayoutId} namespaces only, and only from the current presenter socket; anyone else's is dropped without an answer. Client -> server -> all other sockets that joined the board's session. The server rebuilds the payload from x, y, width and height, each a bounded finite number, and appends the presenter's userId and a timestamp. The rectangle is stored and handed to late joiners as view on collab:presenter-state. On a canvas collab:cursor-move carries x and y in the same world coordinates rather than percentages of an asset.",
+      "messages": [
+        {
+          "$ref": "#/channels/collab/messages/collab-viewport"
+        }
+      ],
+      "x-socket-event": "collab:viewport"
+    },
+    "send-collab-session": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/collab"
+      },
+      "title": "Emit collab:session",
+      "summary": "Canvas only: how many people are in a board's live session, told to everyone with the board open.",
+      "description": "On /canvas/{canvasLayoutId} namespaces only. Server -> every socket on the namespace, joined or not, whenever someone joins, leaves or disconnects; and server -> sender only, in answer to a collab:session sent by any socket on the namespace (its payload is ignored). It is the one thing about a session that people who have not joined are told, so a board can offer to host a session when count is 0 and to join one otherwise.",
+      "messages": [
+        {
+          "$ref": "#/channels/collab/messages/collab-session"
+        }
+      ],
+      "x-socket-event": "collab:session"
+    },
+    "receive-collab-session": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/collab"
+      },
+      "title": "Receive collab:session",
+      "summary": "Canvas only: how many people are in a board's live session, told to everyone with the board open.",
+      "description": "On /canvas/{canvasLayoutId} namespaces only. Server -> every socket on the namespace, joined or not, whenever someone joins, leaves or disconnects; and server -> sender only, in answer to a collab:session sent by any socket on the namespace (its payload is ignored). It is the one thing about a session that people who have not joined are told, so a board can offer to host a session when count is 0 and to join one otherwise.",
+      "messages": [
+        {
+          "$ref": "#/channels/collab/messages/collab-session"
+        }
+      ],
+      "x-socket-event": "collab:session"
+    },
+    "receive-collab-join-rejected": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/collab"
+      },
+      "title": "Receive collab:join:rejected",
+      "summary": "Server -> sender only: a collab:join on a canvas was refused because the board's session is full.",
+      "description": "Emitted only to the socket whose join was refused. It is not in the session and is sent none of its events.",
+      "messages": [
+        {
+          "$ref": "#/channels/collab/messages/collab-join-rejected"
+        }
+      ],
+      "x-socket-event": "collab:join:rejected"
     },
     "send-collab-presentation-sync": {
       "action": "send",
@@ -12107,6 +12236,45 @@
           "chatId"
         ]
       },
+      "convoRemoved": {
+        "name": "convoRemoved",
+        "title": "convoRemoved",
+        "summary": "Fired when an ended convo has been deleted for good.",
+        "description": "Sent to the convo's chat and to its project's feed. `changes.delete` names the convo. Clients drop its card from the feed; its messages leave the chat through their own `chatDeleteMessage` events, and convo lists refresh on `convoListChange`.\n\nPayload for the convoRemoved event.\n\nDelivered as the `notification` socket event with `type` set to `convoRemoved`.",
+        "payload": {
+          "description": "Sent to the convo's chat and to its project's feed. `changes.delete` names the convo. Clients drop its card from the feed; its messages leave the chat through their own `chatDeleteMessage` events, and convo lists refresh on `convoListChange`.",
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/BaseNotificationEvent"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tokens": {
+                  "type": "object",
+                  "properties": {
+                    "convoId": {
+                      "type": "string"
+                    },
+                    "chatId": {
+                      "type": "string"
+                    },
+                    "userId": {
+                      "type": "string",
+                      "description": "Who deleted it."
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "x-notification-tokens": [
+          "convoId",
+          "chatId",
+          "userId"
+        ]
+      },
       "convoTasksSuggested": {
         "name": "convoTasksSuggested",
         "title": "convoTasksSuggested",
@@ -15636,6 +15804,127 @@
             "playback": {
               "type": "object",
               "description": "{ currentTime: number, playing: boolean } of the current presenter."
+            },
+            "timestamp": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "collab-focus": {
+        "name": "collab:focus",
+        "title": "collab:focus",
+        "summary": "Canvas only: which tile the presenter has open, broadcast to the other members of the board's session.",
+        "description": "Accepted on /canvas/{canvasLayoutId} namespaces only, and only from the current presenter socket; other senders receive collab:playback-sync:rejected instead and nothing is relayed. Client -> server -> all other sockets that joined the board's session. The server rebuilds the payload from itemId and filled, then appends the authenticated user identity (userId, displayName, color, avatarUrl) and a timestamp. The focus is stored as the session's state and replayed to late joiners on collab:presenter-state; a change of tile resets the stored playback. On a canvas every collab:playback-sync carries the same itemId, and one for any other tile is dropped.\n\nPayload of the 'collab:focus' socket event.",
+        "payload": {
+          "description": "Accepted on /canvas/{canvasLayoutId} namespaces only, and only from the current presenter socket; other senders receive collab:playback-sync:rejected instead and nothing is relayed. Client -> server -> all other sockets that joined the board's session. The server rebuilds the payload from itemId and filled, then appends the authenticated user identity (userId, displayName, color, avatarUrl) and a timestamp. The focus is stored as the session's state and replayed to late joiners on collab:presenter-state; a change of tile resets the stored playback. On a canvas every collab:playback-sync carries the same itemId, and one for any other tile is dropped.",
+          "type": "object",
+          "properties": {
+            "itemId": {
+              "type": "string",
+              "nullable": true,
+              "description": "Id of the canvas layout item (the tile, not the asset) whose player or reader is open. Null when the presenter closed it."
+            },
+            "filled": {
+              "type": "boolean",
+              "description": "Whether the presenter has the tile filling the view."
+            },
+            "userId": {
+              "type": "string",
+              "description": "Authenticated user ID (server supplied, cannot be spoofed)."
+            },
+            "displayName": {
+              "type": "string",
+              "nullable": true,
+              "description": "Display name (falls back to first + last name)."
+            },
+            "color": {
+              "type": "string",
+              "nullable": true,
+              "description": "The user's profile colour."
+            },
+            "avatarUrl": {
+              "type": "string",
+              "nullable": true,
+              "description": "keyPath of the user's avatar thumbnail file, if any."
+            },
+            "timestamp": {
+              "type": "integer",
+              "description": "Server time in milliseconds since epoch when the event was relayed."
+            }
+          }
+        }
+      },
+      "collab-viewport": {
+        "name": "collab:viewport",
+        "title": "collab:viewport",
+        "summary": "Canvas only: the part of the board the presenter sees, broadcast to the other members of the board's session.",
+        "description": "Accepted on /canvas/{canvasLayoutId} namespaces only, and only from the current presenter socket; anyone else's is dropped without an answer. Client -> server -> all other sockets that joined the board's session. The server rebuilds the payload from x, y, width and height, each a bounded finite number, and appends the presenter's userId and a timestamp. The rectangle is stored and handed to late joiners as view on collab:presenter-state. On a canvas collab:cursor-move carries x and y in the same world coordinates rather than percentages of an asset.\n\nPayload of the 'collab:viewport' socket event.",
+        "payload": {
+          "description": "Accepted on /canvas/{canvasLayoutId} namespaces only, and only from the current presenter socket; anyone else's is dropped without an answer. Client -> server -> all other sockets that joined the board's session. The server rebuilds the payload from x, y, width and height, each a bounded finite number, and appends the presenter's userId and a timestamp. The rectangle is stored and handed to late joiners as view on collab:presenter-state. On a canvas collab:cursor-move carries x and y in the same world coordinates rather than percentages of an asset.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number",
+              "description": "Left edge of the presenter's view, in the board's world coordinates."
+            },
+            "y": {
+              "type": "number",
+              "description": "Top edge of the presenter's view, in the board's world coordinates."
+            },
+            "width": {
+              "type": "number",
+              "description": "Width of the presenter's view, in world units."
+            },
+            "height": {
+              "type": "number",
+              "description": "Height of the presenter's view, in world units."
+            },
+            "userId": {
+              "type": "string",
+              "description": "Authenticated user ID of the presenter (server supplied, cannot be spoofed)."
+            },
+            "timestamp": {
+              "type": "integer",
+              "description": "Server time in milliseconds since epoch when the event was relayed."
+            }
+          }
+        }
+      },
+      "collab-session": {
+        "name": "collab:session",
+        "title": "collab:session",
+        "summary": "Canvas only: how many people are in a board's live session, told to everyone with the board open.",
+        "description": "On /canvas/{canvasLayoutId} namespaces only. Server -> every socket on the namespace, joined or not, whenever someone joins, leaves or disconnects; and server -> sender only, in answer to a collab:session sent by any socket on the namespace (its payload is ignored). It is the one thing about a session that people who have not joined are told, so a board can offer to host a session when count is 0 and to join one otherwise.\n\nPayload of the 'collab:session' socket event.",
+        "payload": {
+          "description": "On /canvas/{canvasLayoutId} namespaces only. Server -> every socket on the namespace, joined or not, whenever someone joins, leaves or disconnects; and server -> sender only, in answer to a collab:session sent by any socket on the namespace (its payload is ignored). It is the one thing about a session that people who have not joined are told, so a board can offer to host a session when count is 0 and to join one otherwise.",
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "description": "Sockets that have joined the board's session."
+            },
+            "timestamp": {
+              "type": "integer",
+              "description": "Server time in milliseconds since epoch when the event was sent."
+            }
+          }
+        }
+      },
+      "collab-join-rejected": {
+        "name": "collab:join:rejected",
+        "title": "collab:join:rejected",
+        "summary": "Server -> sender only: a collab:join on a canvas was refused because the board's session is full.",
+        "description": "Emitted only to the socket whose join was refused. It is not in the session and is sent none of its events.\n\nPayload of the 'collab:join:rejected' socket event.",
+        "payload": {
+          "description": "Emitted only to the socket whose join was refused. It is not in the session and is sent none of its events.",
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "enum": [
+                "full"
+              ]
             },
             "timestamp": {
               "type": "integer"

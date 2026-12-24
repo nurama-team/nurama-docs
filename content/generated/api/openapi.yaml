@@ -8747,19 +8747,31 @@ paths:
         - bearerAuth: []
       x-required-scope: convos:read
     delete:
-      summary: Cancel/delete a convo
+      summary: Cancel a live convo, or delete an ended one
       description: |
-        Marks the convo as `cancelled`, clears the chat's active convo and posts a system message.
-        Only the user who started the convo can delete it.
+        What this does depends on whether the call is still running.
+
+        **A live convo is cancelled.** It is marked `cancelled`, the chat's active convo is cleared and
+        a system message is posted. Only the user who started it may.
+
+        **An ended convo (`completed` or `cancelled`) is deleted for good.** Its recording and
+        transcript are deleted from storage and stop counting toward the workspace's storage, its
+        summary and everything else it kept goes with the row, and its card is removed from the
+        chat, the project feeds and each person's feed. A recording that was added to a project's
+        assets is that project's now and is left there. Usage already billed is kept. The user who
+        started it may, and so may an admin of the project it was held in. This cannot be undone.
+
+        The chat is told with `chatDeleteMessage` for each message the convo had in it, the project
+        feeds with `convoRemoved`, and each person who could see it with `convoListChange`.
       tags:
         - Convos
       parameters:
         - $ref: '#/components/parameters/ConvoId'
       responses:
         '204':
-          description: Convo cancelled. No response body.
+          description: Convo cancelled or deleted. No response body.
         '403':
-          description: Convos disabled (`featureDisabled`) or the user is not the convo starter
+          description: Convos disabled (`featureDisabled`), or the user may not cancel or delete this convo
         '404':
           description: Convo not found
       security:
@@ -22422,6 +22434,7 @@ components:
               - image
               - 3d
               - document
+              - convoRecording
         graceDays:
           type: integer
           minimum: 0
@@ -23860,13 +23873,6 @@ components:
       type: boolean
       default: false
       description: Workspace items only. When true, projects may not break their reference to the item off.
-    KnowledgeAppliesTo:
-      type: array
-      maxItems: 20
-      items:
-        type: string
-        maxLength: 50
-      description: Free-form tags saying what the item applies to (a language, a media type).
     KnowledgeItemSummary:
       type: object
       properties:
@@ -23898,8 +23904,6 @@ components:
           $ref: '#/components/schemas/KnowledgeVisibility'
         status:
           $ref: '#/components/schemas/KnowledgeStatus'
-        appliesTo:
-          $ref: '#/components/schemas/KnowledgeAppliesTo'
         shareMode:
           $ref: '#/components/schemas/KnowledgeShareMode'
         sharedProjectIds:

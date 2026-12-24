@@ -163,8 +163,9 @@ new default(apiKey, options?): default;
 | `invite.inviteUser` | `public` | `Promise`\<`Invite`\> | - |
 | `invite.requestNewInvite` | `public` | `Promise`\<\{ `kind`: `"renewal"` \| `"address"`; \}\> | - |
 | `invite.resendInvite` | `public` | `Promise`\<`Invite`\> | - |
-| <a id="knowledge"></a> `knowledge` | `readonly` | \{ `applyAiText`: `Promise`\<`KnowledgeItem`\>; `createItem`: `Promise`\<`KnowledgeItem`\>; `createMediaUploads`: `Promise`\<`KnowledgeMediaUploadResult`[]\>; `createRelease`: `Promise`\<`KnowledgeItemRelease`\>; `deleteItem`: `Promise`\<`void`\>; `followItem`: `Promise`\<`KnowledgeItem`\>; `getAiTextEstimate`: `Promise`\<`KnowledgeAiTextEstimate`\>; `getImportPreview`: `Promise`\<`KnowledgeImportPreview`\>; `getItem`: `Promise`\<`KnowledgeItem`\>; `getItemChat`: `Promise`\<`Chat`\>; `getProjectItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `getReleases`: `Promise`\<`KnowledgeItemRelease`[]\>; `getTemplate`: `Promise`\<`KnowledgeTemplate`\>; `getTemplates`: `Promise`\<`KnowledgeTemplateSummary`[]\>; `getWorkspaceItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `importMarkdown`: `Promise`\<`KnowledgeItem`\>; `promoteAsset`: `Promise`\<`KnowledgeItem`\>; `runAiText`: `Promise`\<`KnowledgeAiTextProposal`\>; `tagItem`: `Promise`\<`KnowledgeItem`\>; `unfollowItem`: `Promise`\<`KnowledgeItem`\>; `untagItem`: `Promise`\<`KnowledgeItem`\>; `updateItem`: `Promise`\<`KnowledgeItem`\>; \} | - |
+| <a id="knowledge"></a> `knowledge` | `readonly` | \{ `applyAiText`: `Promise`\<`KnowledgeItem`\>; `approveProposal`: `Promise`\<`KnowledgeItemUpdateResult`\>; `createItem`: `Promise`\<`KnowledgeItem`\>; `createMediaUploads`: `Promise`\<`KnowledgeMediaUploadResult`[]\>; `createRelease`: `Promise`\<`KnowledgeItemRelease`\>; `deleteItem`: `Promise`\<`void`\>; `followItem`: `Promise`\<`KnowledgeItem`\>; `getAiTextEstimate`: `Promise`\<`KnowledgeAiTextEstimate`\>; `getImportPreview`: `Promise`\<`KnowledgeImportPreview`\>; `getItem`: `Promise`\<`KnowledgeItem`\>; `getItemChat`: `Promise`\<`Chat`\>; `getProjectContext`: `Promise`\<`KnowledgeProjectContext`\>; `getProjectItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `getProposals`: `Promise`\<`KnowledgeItemProposal`[]\>; `getReleases`: `Promise`\<`KnowledgeItemRelease`[]\>; `getTemplate`: `Promise`\<`KnowledgeTemplate`\>; `getTemplates`: `Promise`\<`KnowledgeTemplateSummary`[]\>; `getWorkspaceItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `importMarkdown`: `Promise`\<`KnowledgeItem`\>; `promoteAsset`: `Promise`\<`KnowledgeItem`\>; `rejectProposal`: `Promise`\<`KnowledgeItemProposal`\>; `runAiText`: `Promise`\<`KnowledgeAiTextProposal`\>; `tagItem`: `Promise`\<`KnowledgeItem`\>; `unfollowItem`: `Promise`\<`KnowledgeItem`\>; `untagItem`: `Promise`\<`KnowledgeItem`\>; `updateItem`: `Promise`\<`KnowledgeItemUpdateResult`\>; \} | - |
 | `knowledge.applyAiText` | `public` | `Promise`\<`KnowledgeItem`\> | - |
+| `knowledge.approveProposal` | `public` | `Promise`\<`KnowledgeItemUpdateResult`\> | - |
 | `knowledge.createItem` | `public` | `Promise`\<`KnowledgeItem`\> | - |
 | `knowledge.createMediaUploads` | `public` | `Promise`\<`KnowledgeMediaUploadResult`[]\> | - |
 | `knowledge.createRelease` | `public` | `Promise`\<`KnowledgeItemRelease`\> | - |
@@ -174,18 +175,21 @@ new default(apiKey, options?): default;
 | `knowledge.getImportPreview` | `public` | `Promise`\<`KnowledgeImportPreview`\> | - |
 | `knowledge.getItem` | `public` | `Promise`\<`KnowledgeItem`\> | - |
 | `knowledge.getItemChat` | `public` | `Promise`\<`Chat`\> | - |
+| `knowledge.getProjectContext` | `public` | `Promise`\<`KnowledgeProjectContext`\> | - |
 | `knowledge.getProjectItems` | `public` | `Promise`\<`KnowledgeItemSummary`[]\> | - |
+| `knowledge.getProposals` | `public` | `Promise`\<`KnowledgeItemProposal`[]\> | - |
 | `knowledge.getReleases` | `public` | `Promise`\<`KnowledgeItemRelease`[]\> | - |
 | `knowledge.getTemplate` | `public` | `Promise`\<`KnowledgeTemplate`\> | - |
 | `knowledge.getTemplates` | `public` | `Promise`\<`KnowledgeTemplateSummary`[]\> | - |
 | `knowledge.getWorkspaceItems` | `public` | `Promise`\<`KnowledgeItemSummary`[]\> | - |
 | `knowledge.importMarkdown` | `public` | `Promise`\<`KnowledgeItem`\> | - |
 | `knowledge.promoteAsset` | `public` | `Promise`\<`KnowledgeItem`\> | - |
+| `knowledge.rejectProposal` | `public` | `Promise`\<`KnowledgeItemProposal`\> | - |
 | `knowledge.runAiText` | `public` | `Promise`\<`KnowledgeAiTextProposal`\> | - |
 | `knowledge.tagItem` | `public` | `Promise`\<`KnowledgeItem`\> | - |
 | `knowledge.unfollowItem` | `public` | `Promise`\<`KnowledgeItem`\> | - |
 | `knowledge.untagItem` | `public` | `Promise`\<`KnowledgeItem`\> | - |
-| `knowledge.updateItem` | `public` | `Promise`\<`KnowledgeItem`\> | - |
+| `knowledge.updateItem` | `public` | `Promise`\<`KnowledgeItemUpdateResult`\> | - |
 | <a id="membership"></a> `membership` | `readonly` | \{ `addRole`: `Promise`\<`Membership`\>; `deleteMembership`: `Promise`\<`void`\>; `getMyMemberships`: `Promise`\<`Membership`[]\>; `getProjectLastSeen`: `Promise`\<[`GetLastSeenResponse`](routes/membership.md#getlastseenresponse)\>; `getProjectMemberships`: `Promise`\<`MembershipReport`\>; `getProjectMentionableUsers`: `Promise`\<`Mentionable`[]\>; `getWorkspaceLastSeen`: `Promise`\<[`GetLastSeenResponse`](routes/membership.md#getlastseenresponse)\>; `getWorkspaceMemberships`: `Promise`\<`MembershipReport`\>; `leaveResource`: `Promise`\<`void`\>; `removeRole`: `Promise`\<`Membership`\>; \} | - |
 | `membership.addRole` | `public` | `Promise`\<`Membership`\> | - |
 | `membership.deleteMembership` | `public` | `Promise`\<`void`\> | - |
@@ -247,8 +251,10 @@ new default(apiKey, options?): default;
 | `socket.subscribe` | `public` | \<`T`\>(`channel`, `event`, `callback`) => `Promise`\<`void`\> | Subscribe to an event on a channel |
 | `socket.subscribePublic` | `public` | \<`T`\>(`publicToken`, `event`, `callback`) => `Promise`\<`void`\> | Subscribe to an event on a public channel Automatically connects to the public channel if not already connected |
 | `socket.unsubscribe` | `public` | (`channel`, `event`, `callback?`) => `void` | Stop listening for an event on a channel. If `callback` is provided, only that specific listener is removed; otherwise every listener for that event is cleared. |
-| <a id="storage"></a> `storage` | `readonly` | \{ `getStorageChart`: `Promise`\<[`ChartDataResponse`](routes/storage.md#chartdataresponse)\>; `getStorageRecord`: `Promise`\<[`StorageRecord`](routes/storage.md#storagerecord)\>; \} | - |
+| <a id="storage"></a> `storage` | `readonly` | \{ `getStorageBreakdown`: `Promise`\<[`StorageBreakdown`](routes/storage.md#storagebreakdown)\>; `getStorageChart`: `Promise`\<[`ChartDataResponse`](routes/storage.md#chartdataresponse)\>; `getStorageFiles`: `Promise`\<[`StorageFiles`](routes/storage.md#storagefiles)\>; `getStorageRecord`: `Promise`\<[`StorageRecord`](routes/storage.md#storagerecord)\>; \} | - |
+| `storage.getStorageBreakdown` | `public` | `Promise`\<[`StorageBreakdown`](routes/storage.md#storagebreakdown)\> | - |
 | `storage.getStorageChart` | `public` | `Promise`\<[`ChartDataResponse`](routes/storage.md#chartdataresponse)\> | - |
+| `storage.getStorageFiles` | `public` | `Promise`\<[`StorageFiles`](routes/storage.md#storagefiles)\> | - |
 | `storage.getStorageRecord` | `public` | `Promise`\<[`StorageRecord`](routes/storage.md#storagerecord)\> | - |
 | <a id="tag"></a> `tag` | `readonly` | \{ `createTag`: `Promise`\<`Tag`\>; `createTagGroup`: `Promise`\<`TagGroup`\>; `deleteTag`: `Promise`\<`Tag`\>; `deleteTagGroup`: `Promise`\<`TagGroup`\>; `getTagGroups`: `Promise`\<`TagGroup`[]\>; `getTags`: `Promise`\<[`Tags`](routes/tag.md#tags)\>; `updateTag`: `Promise`\<`Tag`\>; `updateTagGroup`: `Promise`\<`TagGroup`\>; \} | - |
 | `tag.createTag` | `public` | `Promise`\<`Tag`\> | - |

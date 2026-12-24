@@ -14,7 +14,6 @@ Create a knowledge item in a project, or in a workspace when `workspaceId` is gi
 | `knowledgeClass` | `"instruction"` \\| `"reference"` | no | `instruction` for rules people and AI should follow, `reference` for background material. Defaults to `reference`. |
 | `visibility` | array of `"creator"` \\| `"reviewer"` | no | Which sides of the project may read the item. Must include `creator`. Defaults to creator only. |
 | `markdown` | string | no | The text as Markdown: headings, paragraphs, lists, tables, quotes and fenced code. An image can only be given as a web address. |
-| `appliesTo` | array of string | no | Short free-form labels saying what the item applies to (for example `video`, `onboarding`). |
 | `status` | `"draft"` \\| `"verified"` \\| `"needsReview"` | no | Defaults to `draft`. Any other value needs the right to verify. |
 | `ownerId` | string | no | UUID of the user who answers for the item. Needs the right to verify. |
 | `reviewBy` | string \\| null | no | ISO date by which the item should be reviewed again, or null to clear it. Needs the right to verify. |
@@ -65,15 +64,6 @@ Create a knowledge item in a project, or in a workspace when `workspaceId` is gi
     "markdown": {
       "type": "string",
       "description": "The text as Markdown: headings, paragraphs, lists, tables, quotes and fenced code. An image can only be given as a web address."
-    },
-    "appliesTo": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "minLength": 1
-      },
-      "uniqueItems": true,
-      "description": "Short free-form labels saying what the item applies to (for example `video`, `onboarding`)."
     },
     "status": {
       "type": "string",
