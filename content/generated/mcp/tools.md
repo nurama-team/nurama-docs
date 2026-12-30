@@ -1,6 +1,6 @@
 # MCP tools
 
-147 tools (87 mutating).
+148 tools (87 mutating).
 
 | Tool | Mutating | Summary |
 | --- | --- | --- |
@@ -114,7 +114,8 @@
 | [untag_knowledge_item](tools/untag_knowledge_item.md) | yes | Take a tag off a knowledge item |
 | [follow_knowledge_item](tools/follow_knowledge_item.md) | yes | Follow a knowledge item as the calling identity, to be notified of its releases and changes |
 | [unfollow_knowledge_item](tools/unfollow_knowledge_item.md) | yes | Stop following a knowledge item as the calling identity |
-| [list_project_tasks](tools/list_project_tasks.md) | no | List tasks across a project, with optional filters by board, column, status, assignee, or substring search on the subject |
+| [list_project_tasks](tools/list_project_tasks.md) | no | List tasks across a project, with optional filters by board, column, status, assignee, substring search on the subject, or (where the project uses them) priority, type and due date |
+| [list_task_options](tools/list_task_options.md) | no | List a project's choices for the optional task fields priority and type: each option's id, label, colour and rank |
 | [find_similar_tasks](tools/find_similar_tasks.md) | no | Find existing tasks whose title looks like a task you are about to create — duplicate detection |
 | [list_my_tasks](tools/list_my_tasks.md) | no | List tasks assigned to the bot user (or, in DANGEROUSLY_USE_USER_JWT mode, to the human user) |
 | [get_task_links](tools/get_task_links.md) | no | List every task-link record attached to a single task — i.e |
@@ -125,7 +126,7 @@
 | [create_task_relation](tools/create_task_relation.md) | yes | Attach a task to a chat or a chat message — establishes the "this task came from / belongs to this conversation" link the FE renders as a task card — or to an asset, folder or knowledge item of the task's project ("Related to") |
 | [create_task](tools/create_task.md) | yes | Create a new task on a board |
 | [update_task_status](tools/update_task_status.md) | yes | Set a task's top-level status to `pending`, `complete`, or `cancelled` |
-| [update_task_details](tools/update_task_details.md) | yes | Update a task's subject, description, or assignee |
+| [update_task_details](tools/update_task_details.md) | yes | Update a task's subject, description, assignee, priority, type or due date |
 | [move_task](tools/move_task.md) | yes | Move a task |
 | [add_existing_task_to_board](tools/add_existing_task_to_board.md) | yes | Attach an existing task to a board (e.g |
 | [remove_task_from_board](tools/remove_task_from_board.md) | yes | Detach a task from its board without deleting the task |

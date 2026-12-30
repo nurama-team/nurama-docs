@@ -110,6 +110,8 @@ function default(client): {
   createRelease: Promise<KnowledgeItemRelease>;
   deleteItem: Promise<void>;
   followItem: Promise<KnowledgeItem>;
+  generateAiBrief: Promise<KnowledgeAiBriefDraft>;
+  getAiBrief: Promise<KnowledgeAiBriefState>;
   getAiTextEstimate: Promise<KnowledgeAiTextEstimate>;
   getImportPreview: Promise<KnowledgeImportPreview>;
   getItem: Promise<KnowledgeItem>;
@@ -124,7 +126,9 @@ function default(client): {
   importMarkdown: Promise<KnowledgeItem>;
   promoteAsset: Promise<KnowledgeItem>;
   rejectProposal: Promise<KnowledgeItemProposal>;
+  removeAiBrief: Promise<KnowledgeItem>;
   runAiText: Promise<KnowledgeAiTextProposal>;
+  saveAiBrief: Promise<KnowledgeItem>;
   tagItem: Promise<KnowledgeItem>;
   unfollowItem: Promise<KnowledgeItem>;
   untagItem: Promise<KnowledgeItem>;
@@ -157,6 +161,8 @@ An object containing the knowledge-related methods.
 | `createRelease()` | (`knowledgeItemId`, `data?`) => `Promise`\<`KnowledgeItemRelease`\> | Stamps the item's current content as its next numbered release. Its project's feed shows the release and its followers are told. Refused (409) when nothing has changed since the last release. |
 | `deleteItem()` | (`knowledgeItemId`) => `Promise`\<`void`\> | Permanently deletes a knowledge item. |
 | `followItem()` | (`knowledgeItemId`) => `Promise`\<`KnowledgeItem`\> | Follows an item: the caller is told when it is changed or released. |
+| `generateAiBrief()` | (`knowledgeItemId`) => `Promise`\<`KnowledgeAiBriefDraft`\> | Has Nu draft an Instruction item's AI brief from its current text. Bills the workspace and stores nothing: pass the draft to `saveAiBrief`. |
+| `getAiBrief()` | (`knowledgeItemId`) => `Promise`\<`KnowledgeAiBriefState`\> | Where an Instruction item's AI brief stands and what writing one would cost. The brief is the item's rules restated by Nu, loaded for assistants in the text's place until the text changes. Costs nothing. |
 | `getAiTextEstimate()` | (`knowledgeItemId`, `source`) => `Promise`\<`KnowledgeAiTextEstimate`\> | What Nu would read, and the most it would cost in credits, to restructure an item's text as Markdown. Costs nothing. |
 | `getImportPreview()` | (`knowledgeItemId`) => `Promise`\<`KnowledgeImportPreview`\> | What importing the Markdown rendition of the file an item wraps would do: the rendition, its grade and warnings, and what would be cut off. |
 | `getItem()` | (`knowledgeItemId`) => `Promise`\<`KnowledgeItem`\> | Retrieves a knowledge item with its content. |
@@ -171,7 +177,9 @@ An object containing the knowledge-related methods.
 | `importMarkdown()` | (`knowledgeItemId`, `options?`) => `Promise`\<`KnowledgeItem`\> | Replaces an item's text with the Markdown rendition of the file it wraps. |
 | `promoteAsset()` | (`data`) => `Promise`\<`KnowledgeItem`\> | Promotes a project document to a Reference knowledge item that wraps it. The item carries the document's extracted text and follows the asset: its body cannot be edited, and is read again when the file is replaced. |
 | `rejectProposal()` | ( `knowledgeItemId`, `proposalId`, `data?` ) => `Promise`\<`KnowledgeItemProposal`\> | Rejects a proposed change. The item is unchanged. Only in a person's own session. |
+| `removeAiBrief()` | (`knowledgeItemId`) => `Promise`\<`KnowledgeItem`\> | Removes an item's AI brief: assistants load its text again. |
 | `runAiText()` | (`knowledgeItemId`, `source`) => `Promise`\<`KnowledgeAiTextProposal`\> | Has Nu restructure an item's text as Markdown. Bills the workspace and returns a proposal; the item is not changed until it is applied. |
+| `saveAiBrief()` | (`knowledgeItemId`, `brief`) => `Promise`\<`KnowledgeItem`\> | Makes a brief the item's: Nu's draft as it came or edited, or one a person wrote. No model call and no charge. |
 | `tagItem()` | (`knowledgeItemId`, `tagId`) => `Promise`\<`KnowledgeItem`\> | Files an item under a tag: one of its project's tags, or of the workspace's for a workspace item. Tags are not content, so a verified item stays verified. |
 | `unfollowItem()` | (`knowledgeItemId`) => `Promise`\<`KnowledgeItem`\> | Stops following an item. |
 | `untagItem()` | (`knowledgeItemId`, `tagId`) => `Promise`\<`KnowledgeItem`\> | Takes a tag off an item. |

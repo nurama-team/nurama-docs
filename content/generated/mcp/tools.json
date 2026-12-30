@@ -245,6 +245,26 @@
             "type": "string"
           },
           "description": "Restrict to tasks carrying any of these tag UUIDs."
+        },
+        "priorityOptionId": {
+          "type": "string",
+          "description": "Restrict to tasks with this priority option (UUID from `list_task_options`), or \"none\" for tasks with no priority."
+        },
+        "typeOptionId": {
+          "type": "string",
+          "description": "Restrict to tasks with this type option (UUID from `list_task_options`), or \"none\" for tasks with no type."
+        },
+        "dueBefore": {
+          "type": "string",
+          "description": "Restrict to tasks due on or before this day (YYYY-MM-DD)."
+        },
+        "dueAfter": {
+          "type": "string",
+          "description": "Restrict to tasks due on or after this day (YYYY-MM-DD)."
+        },
+        "overdue": {
+          "type": "boolean",
+          "description": "When true, only tasks past their due date that are not complete or closed."
         }
       },
       "required": [
@@ -3303,7 +3323,7 @@
   },
   {
     "name": "list_project_tasks",
-    "description": "List tasks across a project, with optional filters by board, column, status, assignee, or substring search on the subject. Use this to answer \"what tasks are open?\", to find a taskId for a follow-up tool, or to triage a board.",
+    "description": "List tasks across a project, with optional filters by board, column, status, assignee, substring search on the subject, or (where the project uses them) priority, type and due date. Use this to answer \"what tasks are open?\", to find a taskId for a follow-up tool, or to triage a board.",
     "mutating": false,
     "inputSchema": {
       "type": "object",
@@ -3334,11 +3354,66 @@
           "type": "string",
           "description": "Case-insensitive substring match on the task subject."
         },
+        "priorityOptionId": {
+          "type": "string",
+          "description": "Restrict to tasks with this priority option (UUID from `list_task_options`), or \"none\" for tasks with no priority."
+        },
+        "typeOptionId": {
+          "type": "string",
+          "description": "Restrict to tasks with this type option (UUID from `list_task_options`), or \"none\" for tasks with no type."
+        },
+        "dueBefore": {
+          "type": "string",
+          "description": "Restrict to tasks due on or before this day (YYYY-MM-DD)."
+        },
+        "dueAfter": {
+          "type": "string",
+          "description": "Restrict to tasks due on or after this day (YYYY-MM-DD)."
+        },
+        "overdue": {
+          "type": "boolean",
+          "description": "When true, only tasks past their due date that are not complete or closed."
+        },
+        "sortBy": {
+          "type": "string",
+          "enum": [
+            "newest",
+            "priority",
+            "dueDate"
+          ],
+          "description": "Order of the results: newest first (default), most urgent first, or soonest due first. Tasks with no priority or due date come last."
+        },
         "limit": {
           "type": "number",
           "minimum": 1,
           "maximum": 50,
           "description": "Page size (1-50, default 20)."
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_task_options",
+    "description": "List a project's choices for the optional task fields priority and type: each option's id, label, colour and rank. Use the ids as `priorityOptionId` / `typeOptionId` when creating, updating or filtering tasks. For priority a higher rank is more urgent. A list is empty until the project turns the feature on in its settings.",
+    "mutating": false,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "description": "UUID of the project."
+        },
+        "field": {
+          "type": "string",
+          "enum": [
+            "priority",
+            "type"
+          ],
+          "description": "Only this field's list. Both lists when omitted."
         }
       },
       "required": [
@@ -3582,7 +3657,7 @@
   },
   {
     "name": "create_task",
-    "description": "Create a new task on a board. WRITE OPERATION — the task appears under the bot user as creator and is visible to every member who can see the board. Call `find_similar_tasks` first to avoid filing a duplicate; the created task also returns `similarTasks`, the existing tasks it looks like. If no `columnId` is provided the task lands in the board's default column. Use `list_project_boards` first if you do not know which `boardId` to target. Optional `announce` posts a Nu-style reply in a chat threaded under a referenced message, with the new task rendered as a taskCard and linked via TaskRelation. Use it when the task originated from a specific message and you want the conversation to surface the new task inline.",
+    "description": "Create a new task on a board. WRITE OPERATION — the task appears under the bot user as creator and is visible to every member who can see the board. Call `find_similar_tasks` first to avoid filing a duplicate; the created task also returns `similarTasks`, the existing tasks it looks like. Priority, type and due date are optional fields a project turns on in its settings; `list_task_options` gives the priority and type choices. If no `columnId` is provided the task lands in the board's default column. Use `list_project_boards` first if you do not know which `boardId` to target. Optional `announce` posts a Nu-style reply in a chat threaded under a referenced message, with the new task rendered as a taskCard and linked via TaskRelation. Use it when the task originated from a specific message and you want the conversation to surface the new task inline.",
     "mutating": true,
     "inputSchema": {
       "type": "object",
@@ -3608,6 +3683,18 @@
         "assignedToId": {
           "type": "string",
           "description": "Optional UUID of the user to assign. Must be a member of the project."
+        },
+        "priorityOptionId": {
+          "type": "string",
+          "description": "UUID of an option from the project's priority list (see `list_task_options`). Refused unless the project has task priority turned on."
+        },
+        "typeOptionId": {
+          "type": "string",
+          "description": "UUID of an option from the project's type list (see `list_task_options`). Refused unless the project has task types turned on."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "The day the task is due, as YYYY-MM-DD. Refused unless the project has due dates turned on."
         },
         "announce": {
           "type": "object",
@@ -3666,7 +3753,7 @@
   },
   {
     "name": "update_task_details",
-    "description": "Update a task's subject, description, or assignee. WRITE OPERATION — every other project member sees the change immediately. Pass only the fields you want to change. To CLEAR a field (description or assignee), pass it as null explicitly — omitting it leaves the current value alone.",
+    "description": "Update a task's subject, description, assignee, priority, type or due date. WRITE OPERATION — every other project member sees the change immediately. Pass only the fields you want to change. To CLEAR a field (description, assignee, priority, type or due date), pass it as null explicitly — omitting it leaves the current value alone.",
     "mutating": true,
     "inputSchema": {
       "type": "object",
@@ -3694,6 +3781,27 @@
             "null"
           ],
           "description": "UUID of the new assignee. Pass null to unassign. Omit to leave unchanged."
+        },
+        "priorityOptionId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "UUID of an option from the project's priority list (see `list_task_options`). Pass null to clear. Omit to leave unchanged. Refused unless the project has task priority turned on."
+        },
+        "typeOptionId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "UUID of an option from the project's type list (see `list_task_options`). Pass null to clear. Omit to leave unchanged. Refused unless the project has task types turned on."
+        },
+        "dueDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The day the task is due, as YYYY-MM-DD. Pass null to clear. Omit to leave unchanged. Refused unless the project has due dates turned on."
         }
       },
       "required": [

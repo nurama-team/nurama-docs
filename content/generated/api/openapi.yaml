@@ -4397,6 +4397,39 @@ paths:
             items:
               type: string
               format: uuid
+        - name: priorityOptionId
+          in: query
+          description: Only tasks with this priority option; `none` for tasks with no priority
+          schema:
+            type: string
+        - name: typeOptionId
+          in: query
+          description: Only tasks with this type option; `none` for tasks with no type
+          schema:
+            type: string
+        - name: dueAfter
+          in: query
+          description: Only tasks due on or after this day (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - name: dueBefore
+          in: query
+          description: Only tasks due on or before this day (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - name: overdue
+          in: query
+          description: When true, only tasks due before `today` that are not complete or closed
+          schema:
+            type: boolean
+        - name: today
+          in: query
+          description: The caller's current day (YYYY-MM-DD), used by `overdue`. The server's UTC day when omitted.
+          schema:
+            type: string
+            format: date
       responses:
         '200':
           description: List of tasks
@@ -4449,6 +4482,23 @@ paths:
                   type: string
                   format: uuid
                   description: User to assign the task to
+                priorityOptionId:
+                  type: string
+                  format: uuid
+                  nullable: true
+                  description: >-
+                    An option from the project's priority list (`GET /boards/project/{projectId}/task-options`). Refused
+                    unless the project has task priority turned on.
+                typeOptionId:
+                  type: string
+                  format: uuid
+                  nullable: true
+                  description: An option from the project's type list. Refused unless the project has task types turned on.
+                dueDate:
+                  type: string
+                  format: date
+                  nullable: true
+                  description: The day the task is due, YYYY-MM-DD. Refused unless the project has due dates turned on.
                 columnId:
                   type: string
                   format: uuid
@@ -4469,6 +4519,8 @@ paths:
                   $ref: '#/components/schemas/TaskFirstMessageAttachments'
                 quotes:
                   $ref: '#/components/schemas/TaskFirstMessageQuotes'
+                attachmentAnnotations:
+                  $ref: '#/components/schemas/TaskFirstMessageAttachmentAnnotations'
       responses:
         '201':
           description: |
@@ -4647,8 +4699,8 @@ paths:
     put:
       summary: Update task details
       description: >-
-        Update a task's subject, description, or assignee. Used for editing task content outside of board column
-        operations.
+        Update a task's subject, description, assignee, priority, type or due date. Used for editing task content
+        outside of board column operations.
       tags:
         - Task Details
       security:
@@ -4681,6 +4733,27 @@ paths:
                   format: uuid
                   nullable: true
                   description: Set to null to unassign
+                priorityOptionId:
+                  type: string
+                  format: uuid
+                  nullable: true
+                  description: >-
+                    An option from the project's priority list (`GET /boards/project/{projectId}/task-options`). Null
+                    clears it. Refused unless the project has task priority turned on.
+                typeOptionId:
+                  type: string
+                  format: uuid
+                  nullable: true
+                  description: >-
+                    An option from the project's type list. Null clears it. Refused unless the project has task types
+                    turned on.
+                dueDate:
+                  type: string
+                  format: date
+                  nullable: true
+                  description: >-
+                    The day the task is due, YYYY-MM-DD. Null clears it. Refused unless the project has due dates turned
+                    on.
       responses:
         '200':
           description: Task updated successfully
@@ -4964,6 +5037,251 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
       x-required-scope: tasks:write
+  /boards/project/{projectId}/task-options:
+    parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: List a project's task priority and type options
+      description: |
+        Priority and type are optional task fields a project turns on in its settings
+        (`taskPriorityEnabled`, `taskTypeEnabled`). Each is a choice from a list the project
+        owns; this returns those lists, in the order the team gave them. A list is filled
+        from a default set the first time its feature is turned on, and is empty before that.
+
+        Pass `includeArchived=true` to also get options the team removed while tasks still
+        used them, which those tasks keep showing.
+      tags:
+        - Task Options
+      security:
+        - oauth2:
+            - tasks:read
+        - bearerAuth: []
+      parameters:
+        - name: field
+          in: query
+          description: Only this field's list. Both lists when omitted.
+          schema:
+            type: string
+            enum:
+              - priority
+              - type
+        - name: includeArchived
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: The options
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TaskFieldOption'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      x-required-scope: tasks:read
+    post:
+      summary: Add a task priority or type option
+      description: |
+        Adds an option at the bottom of the field's list. A label that was removed earlier
+        and is still shown on old tasks is brought back in place of a second copy. Needs the
+        permission to create boards in the project.
+      tags:
+        - Task Options
+      security:
+        - oauth2:
+            - tasks:write
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - field
+                - label
+                - color
+              properties:
+                field:
+                  type: string
+                  enum:
+                    - priority
+                    - type
+                label:
+                  type: string
+                  maxLength: 40
+                color:
+                  type: string
+                  description: One of the board column colours
+      responses:
+        '201':
+          description: The new option
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskFieldOption'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: An option with this name already exists in the list
+      x-required-scope: tasks:write
+  /boards/project/{projectId}/task-options/reorder:
+    put:
+      summary: Reorder a task option list
+      description: |
+        Puts a field's list in a new order. `optionIds` must name every option of the field
+        that is not archived, top to bottom. For priority the top option is the most urgent,
+        and tasks sorted by priority follow the new order.
+      tags:
+        - Task Options
+      security:
+        - oauth2:
+            - tasks:write
+        - bearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - field
+                - optionIds
+              properties:
+                field:
+                  type: string
+                  enum:
+                    - priority
+                    - type
+                optionIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+      responses:
+        '200':
+          description: The list in its new order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TaskFieldOption'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      x-required-scope: tasks:write
+  /boards/project/{projectId}/task-options/{optionId}:
+    parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: optionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      summary: Rename or recolour a task option
+      tags:
+        - Task Options
+      security:
+        - oauth2:
+            - tasks:write
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                label:
+                  type: string
+                  maxLength: 40
+                color:
+                  type: string
+      responses:
+        '200':
+          description: The updated option
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskFieldOption'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: An option with this name already exists in the list
+      x-required-scope: tasks:write
+    delete:
+      summary: Remove a task option
+      description: |
+        Removes an option from its list. An option that tasks still use is archived
+        instead of deleted: it is no longer offered, and those tasks keep showing it.
+      tags:
+        - Task Options
+      security:
+        - oauth2:
+            - tasks:write
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Whether the option was archived (still in use) or deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  archived:
+                    type: boolean
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-required-scope: tasks:write
   /boards/project/{projectId}/similar-tasks:
     get:
       summary: Find existing tasks similar to a draft title
@@ -5142,9 +5460,44 @@ paths:
             minimum: 1
             default: 50
             maximum: 100
+        - name: priorityOptionId
+          in: query
+          description: Only tasks with this priority option; `none` for tasks with no priority
+          schema:
+            type: string
+        - name: typeOptionId
+          in: query
+          description: Only tasks with this type option; `none` for tasks with no type
+          schema:
+            type: string
+        - name: dueAfter
+          in: query
+          description: Only tasks due on or after this day (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - name: dueBefore
+          in: query
+          description: Only tasks due on or before this day (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - name: overdue
+          in: query
+          description: When true, only tasks due before `today` that are not complete or closed
+          schema:
+            type: boolean
+        - name: today
+          in: query
+          description: The caller's current day (YYYY-MM-DD), used by `overdue`. The server's UTC day when omitted.
+          schema:
+            type: string
+            format: date
         - name: sort
           in: query
-          description: Sort order (defaults to createdAt descending)
+          description: |
+            Sort order, one key (defaults to createdAt descending). `priority: -1` puts the most
+            urgent first and `dueDate: 1` the soonest; tasks with no value come last either way.
           schema:
             type: object
             properties:
@@ -5154,6 +5507,16 @@ paths:
                   - 1
                   - -1
               updatedAt:
+                type: integer
+                enum:
+                  - 1
+                  - -1
+              priority:
+                type: integer
+                enum:
+                  - 1
+                  - -1
+              dueDate:
                 type: integer
                 enum:
                   - 1
@@ -7473,6 +7836,8 @@ paths:
                     oneOf:
                       - $ref: '#/components/schemas/DotValidation'
                       - $ref: '#/components/schemas/FrameCommentValidation'
+                attachmentAnnotations:
+                  $ref: '#/components/schemas/AttachmentAnnotationsInputList'
                 mentions:
                   type: array
                   maxItems: 10
@@ -7587,6 +7952,45 @@ paths:
             - chat:write
         - bearerAuth: []
       x-required-scope: chat:write
+  /chats/{chatId}/attachments/{assetId}/annotations:
+    get:
+      summary: Get every mark on one of a chat's attachments
+      description: >
+        Lists the marks everyone has drawn on one attachment in the chat, oldest first: one entry per message that
+        marked it, with the message's id and author. Marks come from messages' `attachmentAnnotations`; a message that
+        has been deleted no longer counts. An attachment from another chat, or one that has been removed, has none. API
+        tokens require the `chat:read` scope.
+      tags:
+        - Chats
+      parameters:
+        - $ref: '#/components/parameters/ChatId'
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          description: The attachment.
+      responses:
+        '200':
+          description: The marks on the attachment.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AttachmentAnnotationEntry'
+        '403':
+          description: The requester cannot read the chat, or an API token lacks the `chat:read` scope
+        '404':
+          description: Chat not found
+      security:
+        - oauth2:
+            - chat:read
+        - bearerAuth: []
+      x-required-scope: chat:read
   /chats/{chatId}/messages:
     get:
       summary: Get messages for a chat
@@ -7934,6 +8338,18 @@ paths:
                       - $ref: '#/components/schemas/DotValidation'
                       - $ref: '#/components/schemas/FrameCommentValidation'
                   maxItems: 100
+                attachmentAnnotations:
+                  type: array
+                  maxItems: 6
+                  description: >
+                    Replaces the message's marks on attachments; `[]` removes them, and leaving the field out keeps
+                    them. Only attachments already in the chat can be named (`assetId`): an edit sends no files.
+                  items:
+                    allOf:
+                      - $ref: '#/components/schemas/AttachmentAnnotationsInput'
+                      - type: object
+                        required:
+                          - assetId
                 quotes:
                   type: array
                   items:
@@ -13712,7 +14128,8 @@ paths:
         workspace's value". Otherwise the type of `value` depends on `name`:
 
 
-        - `allowAiFeatures`, `aiPolishEnabled`, `aiComposeEnabled`, `aiKnowledgeEnabled`, `aiChatEnabled`,
+        - `allowAiFeatures`, `aiPolishEnabled`, `aiComposeEnabled`, `aiKnowledgeEnabled`,
+          `aiKnowledgeAutoBriefEnabled`, `aiChatEnabled`,
           `aiAssistEnabled`, `aiTaskGenerationEnabled`, `aiTaskGenerationCheckDuplicates`,
           `aiConvoSummaryEnabled`,
           `aiConvoAutoSummaryEnabled`, `aiImageRevisionEnabled`,
@@ -16871,6 +17288,23 @@ paths:
                       assignedToId:
                         type: string
                         format: uuid
+                      priorityOptionId:
+                        type: string
+                        format: uuid
+                        nullable: true
+                        description: >-
+                          An option from the project's priority list (`GET /boards/project/{projectId}/task-options`).
+                          Refused unless the project has task priority turned on.
+                      typeOptionId:
+                        type: string
+                        format: uuid
+                        nullable: true
+                        description: An option from the project's type list. Refused unless the project has task types turned on.
+                      dueDate:
+                        type: string
+                        format: date
+                        nullable: true
+                        description: The day the task is due, YYYY-MM-DD. Refused unless the project has due dates turned on.
                       tagIds:
                         type: array
                         items:
@@ -16880,6 +17314,8 @@ paths:
                         $ref: '#/components/schemas/TaskFirstMessageAttachments'
                       quotes:
                         $ref: '#/components/schemas/TaskFirstMessageQuotes'
+                      attachmentAnnotations:
+                        $ref: '#/components/schemas/TaskFirstMessageAttachmentAnnotations'
                 announce:
                   type: object
                   required:
@@ -18416,6 +18852,7 @@ paths:
               - aiPolishEnabled
               - aiComposeEnabled
               - aiKnowledgeEnabled
+              - aiKnowledgeAutoBriefEnabled
               - aiChatEnabled
               - aiAssistEnabled
               - aiAssistFollowUpWindow
@@ -19019,6 +19456,49 @@ components:
           type: string
           maxLength: 64
           description: The model file the position was measured on
+        area:
+          description: >
+            The pin marks an area instead of a point. A `patch` is a disc of `radius` meters lying on the surface at
+            `position`. A `part` is everything that shares the material under `position`. A client that does not know
+            `area` still has a pin at `position`.
+          oneOf:
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                    - patch
+                radius:
+                  type: number
+                  exclusiveMinimum: 0
+                  maximum: 10000
+                  description: Meters, in the model's coordinate space
+              required:
+                - kind
+                - radius
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                    - part
+                material:
+                  type: object
+                  properties:
+                    index:
+                      type: integer
+                      minimum: 0
+                      maximum: 65535
+                      description: The material's place in the model file
+                    name:
+                      type: string
+                      maxLength: 200
+                      description: The material's name, when it has one
+                  required:
+                    - index
+              required:
+                - kind
+                - material
         nestedAnnotations:
           type: array
           maxItems: 10
@@ -19179,6 +19659,94 @@ components:
           line: '#/components/schemas/ShapeAnnotation'
           text: '#/components/schemas/TextAnnotation'
           path: '#/components/schemas/PathAnnotation'
+    AttachmentAnnotation:
+      description: >
+        A mark on an image attachment: a dot or a freehand path, the tools the web app offers on images. Same shape as
+        the message annotation of that type.
+      oneOf:
+        - $ref: '#/components/schemas/DotAnnotation'
+        - $ref: '#/components/schemas/PathAnnotation'
+      discriminator:
+        propertyName: type
+        mapping:
+          dot: '#/components/schemas/DotAnnotation'
+          path: '#/components/schemas/PathAnnotation'
+    AttachmentAnnotationsInput:
+      type: object
+      description: >
+        Marks on one chat attachment, naming it by exactly one of `file` (a file sent in the same request's
+        `attachments`, by its `id`) or `assetId` (an attachment already in the chat, on any message). Only image
+        attachments can be marked (`attachmentAnnotationNotImage`), only with `dot` and `path` marks
+        (`attachmentAnnotationTypeNotAllowed`). An `assetId` from another chat is refused with
+        `assetDoesNotBelongToChat`; a `file` that is not among the attachments with `attachmentAnnotationFileNotFound`;
+        two entries for one attachment with `attachmentAnnotationDuplicate`.
+      properties:
+        file:
+          type: integer
+          description: The `id` of a file in this request's `attachments`.
+          example: 1
+        assetId:
+          type: string
+          format: uuid
+          description: An attachment already in this chat.
+        annotations:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/AttachmentAnnotation'
+      required:
+        - annotations
+    AttachmentAnnotationsInputList:
+      type: array
+      maxItems: 6
+      description: >
+        Marks on chat attachments, one entry per attachment. A message carries at most 100 marks, counting its
+        `annotations` (`exceedsMaxAnnotations`).
+      items:
+        $ref: '#/components/schemas/AttachmentAnnotationsInput'
+    AttachmentAnnotations:
+      type: object
+      description: One message's marks on one attachment.
+      properties:
+        assetId:
+          type: string
+          format: uuid
+        annotations:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttachmentAnnotation'
+    AttachmentAnnotationEntry:
+      type: object
+      description: The marks one message drew on an attachment, with the message and its author.
+      properties:
+        messageId:
+          type: string
+          format: uuid
+        authorId:
+          type: string
+          format: uuid
+          nullable: true
+        author:
+          allOf:
+            - $ref: '#/components/schemas/PublicUser'
+          nullable: true
+        guestId:
+          type: string
+          format: uuid
+          description: Set instead of `authorId` for a message posted without an account on a public release.
+        guestName:
+          type: string
+        guestColor:
+          type: string
+        createdAt:
+          type: integer
+          format: int64
+          description: When the message was posted, in Unix milliseconds.
+        annotations:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttachmentAnnotation'
     DotValidation:
       $ref: '#/components/schemas/DotAnnotation'
     FrameCommentValidation:
@@ -19420,6 +19988,35 @@ components:
           items:
             $ref: '#/components/schemas/UUID'
           description: Project-scoped tag IDs applied to the task.
+        priorityOptionId:
+          $ref: '#/components/schemas/UUID'
+          nullable: true
+          description: >-
+            The task's priority, an option from the project's priority list. Null when it has none. Only used when the
+            project has task priority turned on.
+        priority:
+          $ref: '#/components/schemas/TaskFieldOption'
+          description: The priority option, on responses that list or return a task with one.
+        priorityRank:
+          type: integer
+          nullable: true
+          description: The rank of the task's priority (higher is more urgent). Null when it has none.
+        typeOptionId:
+          $ref: '#/components/schemas/UUID'
+          nullable: true
+          description: >-
+            The task's type, an option from the project's type list. Null when it has none. Only used when the project
+            has task types turned on.
+        type:
+          $ref: '#/components/schemas/TaskFieldOption'
+          description: The type option, on responses that list or return a task with one.
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+          description: >-
+            The day the task is due, as YYYY-MM-DD. Null when it has none. Only used when the project has due dates
+            turned on.
         inheritanceId:
           $ref: '#/components/schemas/UUID'
           description: ID of the inheritance record. Omitted when not set.
@@ -20406,6 +21003,13 @@ components:
               - $ref: '#/components/schemas/DotValidation'
               - $ref: '#/components/schemas/FrameCommentValidation'
               - type: object
+        attachmentAnnotations:
+          type: array
+          description: >
+            Marks this message drew on chat attachments, one entry per attachment (on this message or another in the
+            same chat). Kept apart from `annotations`, which apply to the chat's topic.
+          items:
+            $ref: '#/components/schemas/AttachmentAnnotations'
         linkPreviews:
           type: array
           items:
@@ -21728,6 +22332,34 @@ components:
         updatedAt:
           type: string
           format: date-time
+    TaskFieldOption:
+      type: object
+      description: One choice in a project's list for a task field, priority or type.
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        projectId:
+          $ref: '#/components/schemas/UUID'
+        field:
+          type: string
+          enum:
+            - priority
+            - type
+        label:
+          type: string
+        color:
+          type: string
+          description: Hex colour, one of the board column colours.
+        rank:
+          type: integer
+          description: >-
+            For priority, higher is more urgent and tasks sort by it. For type, the position in the list, counting from
+            1.
+        archived:
+          type: boolean
+          description: >-
+            True once the team removed the option while tasks still used it. It is no longer offered, and those tasks
+            keep showing it.
     Tag:
       type: object
       properties:
@@ -22866,6 +23498,20 @@ components:
           checksum:
             type: string
             description: MD5 of the file, as for chat attachments.
+    TaskFirstMessageAttachmentAnnotations:
+      type: array
+      maxItems: 6
+      description: |
+        Marks on the files in `attachments`, posted with them in the task's first message. Each
+        entry names its file by `file` (its `id` in `attachments`). Images only, with `dot` and
+        `path` marks. A refused mark fails the first message, not the task: it comes back as
+        `firstMessage.error`.
+      items:
+        allOf:
+          - $ref: '#/components/schemas/AttachmentAnnotationsInput'
+          - type: object
+            required:
+              - file
     TaskFirstMessageQuotes:
       type: array
       maxItems: 3
@@ -23178,7 +23824,9 @@ components:
             example: 1.2
     CreateMessage:
       type: object
-      description: Either `content` or at least one item in `attachments` must be provided.
+      description: >-
+        Either `content`, at least one item in `attachments`, or at least one entry in `attachmentAnnotations` must be
+        provided.
       properties:
         content:
           type: string
@@ -23196,6 +23844,8 @@ components:
             oneOf:
               - $ref: '#/components/schemas/DotValidation'
               - $ref: '#/components/schemas/FrameCommentValidation'
+        attachmentAnnotations:
+          $ref: '#/components/schemas/AttachmentAnnotationsInputList'
         mentions:
           type: array
           maxItems: 10
@@ -25094,6 +25744,7 @@ components:
         - aiPolishEnabled
         - aiComposeEnabled
         - aiKnowledgeEnabled
+        - aiKnowledgeAutoBriefEnabled
         - aiChatEnabled
         - aiAssistEnabled
         - aiAssistFollowUpWindow
@@ -27139,8 +27790,10 @@ tags:
     description: Manage columns within a kanban board.
   - name: Board Tasks
     description: Create, move, and manage tasks on a kanban board.
+  - name: Task Options
+    description: A project's option lists for the optional task fields priority and type.
   - name: Task Details
-    description: Update task details (subject, description, assignee) outside of board context.
+    description: Update task details (subject, description, assignee, priority, type, due date) outside of board context.
   - name: Task Links
     description: Link and unlink tasks with relationship types (related, blocks, blockedBy, duplicate).
   - name: Board Following

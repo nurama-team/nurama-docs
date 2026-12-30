@@ -353,6 +353,8 @@ channels:
         $ref: '#/components/messages/boardTaskCreate'
       boardTaskMove:
         $ref: '#/components/messages/boardTaskMove'
+      taskOptionsUpdate:
+        $ref: '#/components/messages/taskOptionsUpdate'
       boardTaskReorder:
         $ref: '#/components/messages/boardTaskReorder'
       boardTaskAssign:
@@ -664,6 +666,8 @@ channels:
         $ref: '#/components/messages/boardTaskCreate'
       boardTaskMove:
         $ref: '#/components/messages/boardTaskMove'
+      taskOptionsUpdate:
+        $ref: '#/components/messages/taskOptionsUpdate'
       boardTaskReorder:
         $ref: '#/components/messages/boardTaskReorder'
       boardTaskAssign:
@@ -946,6 +950,7 @@ operations:
       - $ref: '#/channels/resource/messages/boardDelete'
       - $ref: '#/channels/resource/messages/boardTaskCreate'
       - $ref: '#/channels/resource/messages/boardTaskMove'
+      - $ref: '#/channels/resource/messages/taskOptionsUpdate'
       - $ref: '#/channels/resource/messages/boardTaskReorder'
       - $ref: '#/channels/resource/messages/boardTaskAssign'
       - $ref: '#/channels/resource/messages/boardColumnAdd'
@@ -1106,6 +1111,7 @@ operations:
       - $ref: '#/channels/public/messages/boardDelete'
       - $ref: '#/channels/public/messages/boardTaskCreate'
       - $ref: '#/channels/public/messages/boardTaskMove'
+      - $ref: '#/channels/public/messages/taskOptionsUpdate'
       - $ref: '#/channels/public/messages/boardTaskReorder'
       - $ref: '#/channels/public/messages/boardTaskAssign'
       - $ref: '#/channels/public/messages/boardColumnAdd'
@@ -10222,6 +10228,47 @@ components:
         - boardId
         - fromBoardName
         - fromBoardId
+    taskOptionsUpdate:
+      name: taskOptionsUpdate
+      title: taskOptionsUpdate
+      summary: >-
+        Fired when a project's task priority or type list is edited (an option added, changed, re-ordered, archived or
+        deleted). Sync only, with no user-facing copy; load the lists again from GET
+        /v1/boards/project/{projectId}/task-options.
+      description: >-
+        Fired when a project's task priority or type list is edited (an option added, changed, re-ordered, archived or
+        deleted). Sync only, with no user-facing copy; load the lists again from GET
+        /v1/boards/project/{projectId}/task-options.
+
+
+        Payload for the taskOptionsUpdate event.
+
+
+        Delivered as the `notification` socket event with `type` set to `taskOptionsUpdate`.
+
+
+        Token keys marked with (*) will be deprecated in a future release and should not be used for new development;
+        replace them with the values and objects in the `changes` key in existing implementations.
+      payload:
+        description: >-
+          Fired when a project's task priority or type list is edited (an option added, changed, re-ordered, archived or
+          deleted). Sync only, with no user-facing copy; load the lists again from GET
+          /v1/boards/project/{projectId}/task-options.
+        allOf:
+          - $ref: '#/components/schemas/BaseNotificationEvent'
+          - type: object
+            properties:
+              tokens:
+                type: object
+                properties:
+                  (*)projectId:
+                    type: string
+                    format: uuid
+                    description: Deprecated.
+                required:
+                  - projectId
+      x-notification-tokens:
+        - projectId
     boardTaskReorder:
       name: boardTaskReorder
       title: boardTaskReorder
@@ -12437,6 +12484,36 @@ components:
             type: number
           playbackRate:
             type: number
+          camera:
+            type: object
+            description: >-
+              Canvas only (/canvas/{canvasLayoutId}), where the server rebuilds the whole payload field by field and
+              each sync names its tile (itemId): where the presenter looks at an open 3D model from. Left out unless
+              theta, phi, radius and all of target are finite numbers; each is bounded by the server. Kept with the
+              stored playback and handed to late joiners on collab:presenter-state.
+            properties:
+              theta:
+                type: number
+                description: Orbit around the model, in radians (bounded to +/-1000).
+              phi:
+                type: number
+                description: Orbit from the top, in radians (0 to pi).
+              radius:
+                type: number
+                description: Distance from the target, in the model's units (0 to 10000000).
+              target:
+                type: object
+                description: The point looked at, in the model's units (each bounded to +/-10000000).
+                properties:
+                  x:
+                    type: number
+                  'y':
+                    type: number
+                  z:
+                    type: number
+              fov:
+                type: number
+                description: Field of view in degrees (1 to 180). Optional.
           userId:
             type: string
             description: Authenticated user ID (server supplied, cannot be spoofed).

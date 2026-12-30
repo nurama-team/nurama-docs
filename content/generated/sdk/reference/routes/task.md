@@ -75,21 +75,25 @@ The NuramaClient instance.
 
 #### Extends
 
-- [`TaskFirstMessageInput`](board.md#taskfirstmessageinput)
+- [`TaskFirstMessageInput`](board.md#taskfirstmessageinput).[`TaskPlanningFields`](board.md#taskplanningfields)
 
 #### Properties
 
 | Property | Type | Description | Inherited from |
 | ------ | ------ | ------ | ------ |
 | <a id="assignedtoid"></a> `assignedToId?` | `string` | - | - |
+| <a id="attachmentannotations"></a> `attachmentAnnotations?` | \{ `annotations`: [`AttachmentAnnotation`](chat.md#attachmentannotation)[]; `assetId?`: `undefined`; `file`: `number`; \}[] | Marks on those files, posted with them in the first message. Each names its file by `id` in `attachments` (`{ file }`). Images only, `dot` and `path` marks. | [`TaskFirstMessageInput`](board.md#taskfirstmessageinput).[`attachmentAnnotations`](board.md#attachmentannotations-1) |
 | <a id="attachments"></a> `attachments?` | [`FileAttachmentData`](chat.md#fileattachmentdata)[] | Files to attach while creating the task, posted as the first message in its chat. Up to 6, same shape as a chat message's attachments. | [`TaskFirstMessageInput`](board.md#taskfirstmessageinput).[`attachments`](board.md#attachments-1) |
 | <a id="boardid"></a> `boardId` | `string` | - | - |
 | <a id="clientid-1"></a> `clientId` | `string` | FE-assigned id; echoed back in `results` so the caller can map a per-task outcome onto the originating draft. | - |
 | <a id="columnid"></a> `columnId?` | `string` | - | - |
 | <a id="description"></a> `description?` | `string` \| `null` | - | - |
+| <a id="duedate"></a> `dueDate?` | `string` \| `null` | The day the task is due, YYYY-MM-DD. | [`TaskPlanningFields`](board.md#taskplanningfields).[`dueDate`](board.md#duedate-1) |
+| <a id="priorityoptionid"></a> `priorityOptionId?` | `string` \| `null` | An option from the project's priority list (`board.getTaskOptions`). | [`TaskPlanningFields`](board.md#taskplanningfields).[`priorityOptionId`](board.md#priorityoptionid-1) |
 | <a id="quotes"></a> `quotes?` | `string`[] | Messages to quote in that first message — typically the one the task was made from, so its files show with the task. Up to 3. | [`TaskFirstMessageInput`](board.md#taskfirstmessageinput).[`quotes`](board.md#quotes-1) |
 | <a id="subject"></a> `subject` | `string` | - | - |
 | <a id="tagids"></a> `tagIds?` | `string`[] | - | - |
+| <a id="typeoptionid"></a> `typeOptionId?` | `string` \| `null` | An option from the project's type list. | [`TaskPlanningFields`](board.md#taskplanningfields).[`typeOptionId`](board.md#typeoptionid-1) |
 
 ***
 

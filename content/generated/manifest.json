@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-24T08:01:33.644Z",
+  "generatedAt": "2026-12-30T16:39:02.215Z",
   "source": {
     "repository": "nurama-team/nurama",
-    "commit": "64b01dbb3d364e42d6ad7ef3ad16fc5ab2f699d0",
+    "commit": "9608235d02d02e038e44ded836e7aa2421be2860",
     "ref": "release/production"
   },
   "versions": {
@@ -12,7 +12,7 @@
     "mcp": "0.1.0"
   },
   "counts": {
-    "paths": 248,
-    "operations": 318
+    "paths": 252,
+    "operations": 324
   }
 }

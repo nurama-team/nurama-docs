@@ -25,6 +25,7 @@ function default(client): {
   }>;
   getOwners: Promise<InstanceOwnerList>;
   getSettings: Promise<InstanceSettings>;
+  getStorage: Promise<InstanceStorage>;
   getUser: Promise<InstanceUserDetail>;
   getUsers: Promise<InstancePage<InstanceUser>>;
   getWorkspaces: Promise<InstancePage<InstanceWorkspace>>;
@@ -66,6 +67,7 @@ answer 404.
 | `getOwnerCandidates()` | (`params?`) => `Promise`\<\{ `results`: `InstanceOwnerCandidate`[]; \}\> | Accounts that could be made an owner: active people who are not one already. |
 | `getOwners()` | () => `Promise`\<`InstanceOwnerList`\> | - |
 | `getSettings()` | () => `Promise`\<`InstanceSettings`\> | - |
+| `getStorage()` | () => `Promise`\<`InstanceStorage`\> | What the instance's storage is made of, the workspaces holding the most, and what each bucket should hold. No file is named. |
 | `getUser()` | (`userId`) => `Promise`\<`InstanceUserDetail`\> | One account, with the workspaces and projects it belongs to. |
 | `getUsers()` | (`params?`) => `Promise`\<`InstancePage`\<`InstanceUser`\>\> | The people with an account on the instance, newest first. Bots are left out. |
 | `getWorkspaces()` | (`params?`) => `Promise`\<`InstancePage`\<`InstanceWorkspace`\>\> | The workspaces on the instance, with owners, counts and size. |

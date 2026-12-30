@@ -21,6 +21,25 @@ Addable members for a legacy project-scoped member chat, split by the membership
 
 ***
 
+### AttachmentAnnotationEntry
+
+One message's marks on an attachment, as `getAttachmentAnnotations` lists them.
+
+#### Properties
+
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="annotations"></a> `annotations` | [`AttachmentAnnotation`](#attachmentannotation)[] | - |
+| <a id="author"></a> `author` | `PublicUser` \| `null` | - |
+| <a id="authorid"></a> `authorId` | `string` \| `null` | - |
+| <a id="createdat"></a> `createdAt` | `number` | - |
+| <a id="guestcolor"></a> `guestColor?` | `string` | - |
+| <a id="guestid"></a> `guestId?` | `string` | Set instead of `authorId` for a message posted without an account on a public release. |
+| <a id="guestname"></a> `guestName?` | `string` | - |
+| <a id="messageid"></a> `messageId` | `string` | - |
+
+***
+
 ### AttachmentUploadRecord
 
 One entry of an upload response: the created asset plus the signed upload data the
@@ -101,8 +120,9 @@ caller uses to PUT the bytes, or a per-file failure (`status: 'fail'` with `erro
 
 | Property | Type | Description | Inherited from |
 | ------ | ------ | ------ | ------ |
-| <a id="annotations"></a> `annotations?` | [`Annotation`](#annotation)[] | - | [`CreateMessageData`](#createmessagedata).[`annotations`](#annotations-1) |
+| <a id="annotations-1"></a> `annotations?` | [`Annotation`](#annotation)[] | - | [`CreateMessageData`](#createmessagedata).[`annotations`](#annotations-2) |
 | <a id="assetmentions"></a> `assetMentions?` | `string`[] | - | [`CreateMessageData`](#createmessagedata).[`assetMentions`](#assetmentions-1) |
+| <a id="attachmentannotations"></a> `attachmentAnnotations?` | [`AttachmentAnnotationsInput`](#attachmentannotationsinput)[] | Marks on chat attachments, kept apart from `annotations` (which apply to the chat's topic). Up to 6 entries of up to 50 marks each, and no more than 100 marks in the message counting `annotations`. | [`CreateMessageData`](#createmessagedata).[`attachmentAnnotations`](#attachmentannotations-1) |
 | <a id="attachments"></a> `attachments?` | ( \| [`FileAttachmentData`](#fileattachmentdata) \| [`ScratchAttachmentRef`](#scratchattachmentref))[] | - | [`CreateMessageData`](#createmessagedata).[`attachments`](#attachments-1) |
 | <a id="content"></a> `content?` | `string` | - | [`CreateMessageData`](#createmessagedata).[`content`](#content-1) |
 | <a id="foldermentions"></a> `folderMentions?` | `string`[] | - | [`CreateMessageData`](#createmessagedata).[`folderMentions`](#foldermentions-1) |
@@ -161,8 +181,9 @@ caller uses to PUT the bytes, or a per-file failure (`status: 'fail'` with `erro
 
 | Property | Type | Description |
 | ------ | ------ | ------ |
-| <a id="annotations-1"></a> `annotations?` | [`Annotation`](#annotation)[] | - |
+| <a id="annotations-2"></a> `annotations?` | [`Annotation`](#annotation)[] | - |
 | <a id="assetmentions-1"></a> `assetMentions?` | `string`[] | - |
+| <a id="attachmentannotations-1"></a> `attachmentAnnotations?` | [`AttachmentAnnotationsInput`](#attachmentannotationsinput)[] | Marks on chat attachments, kept apart from `annotations` (which apply to the chat's topic). Up to 6 entries of up to 50 marks each, and no more than 100 marks in the message counting `annotations`. |
 | <a id="attachments-1"></a> `attachments?` | ( \| [`FileAttachmentData`](#fileattachmentdata) \| [`ScratchAttachmentRef`](#scratchattachmentref))[] | - |
 | <a id="content-1"></a> `content?` | `string` | - |
 | <a id="foldermentions-1"></a> `folderMentions?` | `string`[] | - |
@@ -515,7 +536,7 @@ Query parameters for `getMentionableKnowledge`.
 
 | Property | Type | Description | Inherited from |
 | ------ | ------ | ------ | ------ |
-| <a id="authorid"></a> `authorId?` | `string` | - | - |
+| <a id="authorid-1"></a> `authorId?` | `string` | - | - |
 | <a id="contentsearch"></a> `contentSearch?` | `string` | - | - |
 | <a id="createdafter-1"></a> `createdAfter?` | `string` \| `number` | - | [`DateRangeParams`](#daterangeparams).[`createdAfter`](#createdafter) |
 | <a id="createdbefore-1"></a> `createdBefore?` | `string` \| `number` | - | [`DateRangeParams`](#daterangeparams).[`createdBefore`](#createdbefore) |
@@ -610,7 +631,7 @@ Query parameters for `getMentionableKnowledge`.
 
 | Property | Type | Inherited from |
 | ------ | ------ | ------ |
-| <a id="authorid-1"></a> `authorId?` | `string` | - |
+| <a id="authorid-2"></a> `authorId?` | `string` | - |
 | <a id="chatid"></a> `chatId?` | `string` | - |
 | <a id="createdafter-4"></a> `createdAfter?` | `string` \| `number` | [`DateRangeParams`](#daterangeparams).[`createdAfter`](#createdafter) |
 | <a id="createdbefore-4"></a> `createdBefore?` | `string` \| `number` | [`DateRangeParams`](#daterangeparams).[`createdBefore`](#createdbefore) |
@@ -695,7 +716,7 @@ used in the `publicMention:<token>` message-token payload.
 | Property | Type |
 | ------ | ------ |
 | <a id="chatid-2"></a> `chatId` | `string` \| `null` |
-| <a id="createdat"></a> `createdAt` | `string` |
+| <a id="createdat-1"></a> `createdAt` | `string` |
 | <a id="creator"></a> `creator` | \| \{ `displayName?`: `string`; `firstName?`: `string`; `id`: `string`; `lastName?`: `string`; \} \| `null` |
 | <a id="description"></a> `description` | `string` \| `null` |
 | <a id="expiresat"></a> `expiresAt` | `string` \| `null` |
@@ -1016,8 +1037,9 @@ Mentionable submission entry returned by
 
 | Property | Type | Description |
 | ------ | ------ | ------ |
-| <a id="annotations-2"></a> `annotations?` | [`Annotation`](#annotation)[] | - |
+| <a id="annotations-3"></a> `annotations?` | [`Annotation`](#annotation)[] | - |
 | <a id="assetmentions-2"></a> `assetMentions?` | `string`[] | - |
+| <a id="attachmentannotations-2"></a> `attachmentAnnotations?` | \{ `annotations`: [`AttachmentAnnotation`](#attachmentannotation)[]; `assetId`: `string`; \}[] | Replaces the message's marks on attachments; `[]` removes them. Only attachments already in the chat (`assetId`) can be named. Left out, the marks are kept. |
 | <a id="content-3"></a> `content?` | `string` | - |
 | <a id="foldermentions-2"></a> `folderMentions?` | `string`[] | - |
 | <a id="knowledgementions-2"></a> `knowledgeMentions?` | `string`[] | Knowledge item ids mentioned with `{{knowledgeMention:itemId}}` tokens |
@@ -1220,6 +1242,39 @@ type Annotation =
 
 ***
 
+### AttachmentAnnotation
+
+```ts
+type AttachmentAnnotation = DotAnnotation | PathAnnotation;
+```
+
+The marks an image attachment accepts: the tools the web app offers on images.
+
+***
+
+### AttachmentAnnotationsInput
+
+```ts
+type AttachmentAnnotationsInput = 
+  | {
+  annotations: AttachmentAnnotation[];
+  assetId?: never;
+  file: number;
+}
+  | {
+  annotations: AttachmentAnnotation[];
+  assetId: string;
+  file?: never;
+};
+```
+
+Marks on one chat attachment, naming it in one of two ways:
+- `file`: a file sent in this same request's `attachments`, by its `id`;
+- `assetId`: an attachment already in the chat, on any message.
+Only image attachments can be marked, with `dot` and `path` marks.
+
+***
+
 ### AttachmentResponse
 
 ```ts
@@ -1316,6 +1371,9 @@ function default(client): {
   fetchLinkPreviews: Promise<LinkPreviewResponse>;
   followChat: Promise<void>;
   getAddableMembers: Promise<AddableMembersByScope | Membership[]>;
+  getAttachmentAnnotations: Promise<{
+     results: AttachmentAnnotationEntry[];
+  }>;
   getChat: Promise<Chat>;
   getChatByTopicId: Promise<Chat>;
   getMemberChat: Promise<ChatMember>;
@@ -1382,6 +1440,7 @@ An object containing the chat-related methods.
 | `fetchLinkPreviews()` | (`data`) => `Promise`\<[`LinkPreviewResponse`](#linkpreviewresponse)\> | Fetches Open Graph / meta-tag preview data for one to five URLs. Each preview carries an HMAC-SHA256 `signature` that must be passed back unchanged in `linkPreviews` when creating or revising a message, as the API verifies it to reject spoofed previews. Duplicate URLs are collapsed and URLs that fail validation, fetching or SSRF checks are omitted, so `previews` may be shorter than `urls`. Rate limited to 30 requests per minute per IP. |
 | `followChat()` | (`chatId`) => `Promise`\<`void`\> | Adds the caller to a chat's following list so they are notified about new messages and updates. Works with topic, member and submission chats and is idempotent. Requires message-create permission on the chat (`canCreateChatMessage`). **Throws** 'chatId is required.' when `chatId` is falsy. |
 | `getAddableMembers()` | (`chatId`) => `Promise`\<[`AddableMembersByScope`](#addablemembersbyscope) \| `Membership`[]\> | Lists the members that can be added to an existing member chat, based on the chat's scope and the caller's role in it. The caller must be a member of the chat. For workspace-scoped chats the result is a flat array of memberships; for legacy project-scoped chats it is an `AddableMembersByScope` object. **Throws** 'chatId is required.' when `chatId` is falsy. |
+| `getAttachmentAnnotations()` | (`chatId`, `assetId`) => `Promise`\<\{ `results`: [`AttachmentAnnotationEntry`](#attachmentannotationentry)[]; \}\> | Every mark on one of a chat's attachments, from everyone who marked it, oldest first, each with the message it was posted with and its author. Requires read access to the chat (`canGetChat`); API tokens need the `chat:read` scope. An attachment from another chat, or one that has been removed, has none. **Throws** 'chatId is required.' or 'assetId is required.' when either is falsy. |
 | `getChat()` | (`chatId`) => `Promise`\<`Chat`\> | Retrieves a topic chat (project, asset, task or public) by ID without its messages. Requires `canGetCreatorChat` or `canGetReviewerChat` on the chat, matching its visibility. Only topic chats are served here; member chats are served by `getMemberChat` and a member chat ID yields `chatNotFound`. **Throws** 'chatId is required.' when `chatId` is falsy. |
 | `getChatByTopicId()` | (`topicId`, `params`) => `Promise`\<`Chat`\> | Retrieves the topic chat for a project, asset, public release or task, together with its most recent messages and their replies. Requires `canGetCreatorChat` or `canGetReviewerChat` on the chat, matching `params.visibility`. `replies` (default 10, max 100) and `sort` (default `{ id: -1 }`) are honoured, but `messages` is accepted and then not forwarded by the API handler, so 10 recent messages are always returned. **Throws** 'topicId is required.' when `topicId` is falsy. |
 | `getMemberChat()` | (`chatId`) => `Promise`\<`ChatMember`\> | Retrieves a member chat by ID without its messages. The caller must be a member of the chat. **Throws** 'chatId is required.' when `chatId` is falsy. |

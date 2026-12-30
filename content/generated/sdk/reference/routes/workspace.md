@@ -59,6 +59,7 @@
 
 ```ts
 function default(client): {
+  cancelPruneOriginals: Promise<AssetPruneCancelResult>;
   createFiles: Promise<any[]>;
   createFilesFolder: Promise<Folder>;
   createIcon: Promise<any>;
@@ -75,6 +76,8 @@ function default(client): {
   markOnboarded: Promise<any>;
   moveFiles: Promise<MoveItemsResult>;
   previewDeleteFiles: Promise<DeleteImpact>;
+  previewPruneOriginals: Promise<AssetPrunePreview>;
+  pruneOriginals: Promise<AssetPruneRequestResult>;
   sendFilesToProject: Promise<{
      count: number;
   }>;
@@ -99,6 +102,7 @@ An object containing the workspace methods.
 
 | Name | Type | Description |
 | ------ | ------ | ------ |
+| `cancelPruneOriginals()` | (`workspaceId`, `selection`) => `Promise`\<`AssetPruneCancelResult`\> | Cancels every waiting prune in the selection. Needs `canPruneAsset` on the workspace. |
 | `createFiles()` | (`workspaceId`, `fileUploadBody`) => `Promise`\<`any`[]\> | Creates a workspace-owned asset for each file and returns its upload links. |
 | `createFilesFolder()` | (`workspaceId`, `folderData`) => `Promise`\<`Folder`\> | Creates a folder in the workspace's files. |
 | `createIcon()` | (`workspaceId`, `fileData`) => `Promise`\<`any`\> | Request signed URL data to upload a workspace icon (the small square shown in sidebars and tabs — distinct from the logo). |
@@ -113,6 +117,8 @@ An object containing the workspace methods.
 | `markOnboarded()` | (`workspaceId`) => `Promise`\<`any`\> | Record that the workspace's owner has been through first-run onboarding (create the first project, Getting Started), so it isn't run again. Idempotent. Returns the workspace with `onboardedAt` set. |
 | `moveFiles()` | (`workspaceId`, `moveData`) => `Promise`\<[`MoveItemsResult`](project.md#moveitemsresult)\> | Moves files and folders to another folder of the workspace's files. |
 | `previewDeleteFiles()` | (`workspaceId`, `deleteData`) => `Promise`\<`DeleteImpact`\> | Asks what deleting these paths would reach, without deleting anything. |
+| `previewPruneOriginals()` | (`workspaceId`, `selection`) => `Promise`\<`AssetPrunePreview`\> | What pruning the originals of a selection of the workspace's assets would do, without doing it. The assets may be in any of its projects or in none. Needs `canPruneAsset` on the workspace. |
+| `pruneOriginals()` | (`workspaceId`, `selection`) => `Promise`\<`AssetPruneRequestResult`\> | Requests prunes for every asset in the selection that can be pruned. Needs `canPruneAsset` on the workspace. |
 | `sendFilesToProject()` | (`workspaceId`, `sendData`) => `Promise`\<\{ `count`: `number`; \}\> | Sends workspace files and folders to a project of the workspace. Nothing is copied: the project's creator files get a reference to each file. `destinationPath` is a folder below the project's creator files; leave it out for the top folder. |
 | `updateIcon()` | (`workspaceId`, `fileData`) => `Promise`\<`any`\> | Request signed URL data to replace the workspace icon. Same upload shape as `createIcon`. |
 | `updateLogo()` | (`workspaceId`, `fileData`) => `Promise`\<`any`\> | Request signed URL data to replace the workspace logo. Same upload shape as `createLogo`; existing logo is replaced once `completeUpload` lands. |

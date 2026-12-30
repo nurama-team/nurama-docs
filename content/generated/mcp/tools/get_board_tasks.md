@@ -14,6 +14,11 @@ List tasks on one specific board, with optional column / status / assignee / tag
 | `assignedToId` | string | no | Restrict to tasks assigned to one user. |
 | `search` | string | no | Case-insensitive substring match on the task subject. |
 | `tags` | array of string | no | Restrict to tasks carrying any of these tag UUIDs. |
+| `priorityOptionId` | string | no | Restrict to tasks with this priority option (UUID from `list_task_options`), or "none" for tasks with no priority. |
+| `typeOptionId` | string | no | Restrict to tasks with this type option (UUID from `list_task_options`), or "none" for tasks with no type. |
+| `dueBefore` | string | no | Restrict to tasks due on or before this day (YYYY-MM-DD). |
+| `dueAfter` | string | no | Restrict to tasks due on or after this day (YYYY-MM-DD). |
+| `overdue` | boolean | no | When true, only tasks past their due date that are not complete or closed. |
 
 ## Input schema
 
@@ -53,6 +58,26 @@ List tasks on one specific board, with optional column / status / assignee / tag
         "type": "string"
       },
       "description": "Restrict to tasks carrying any of these tag UUIDs."
+    },
+    "priorityOptionId": {
+      "type": "string",
+      "description": "Restrict to tasks with this priority option (UUID from `list_task_options`), or \"none\" for tasks with no priority."
+    },
+    "typeOptionId": {
+      "type": "string",
+      "description": "Restrict to tasks with this type option (UUID from `list_task_options`), or \"none\" for tasks with no type."
+    },
+    "dueBefore": {
+      "type": "string",
+      "description": "Restrict to tasks due on or before this day (YYYY-MM-DD)."
+    },
+    "dueAfter": {
+      "type": "string",
+      "description": "Restrict to tasks due on or after this day (YYYY-MM-DD)."
+    },
+    "overdue": {
+      "type": "boolean",
+      "description": "When true, only tasks past their due date that are not complete or closed."
     }
   },
   "required": [

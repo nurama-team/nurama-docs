@@ -60,27 +60,32 @@ Creates an instance of NuramaClient.
 | <a id="baseurl"></a> `baseURL` | `readonly` | `string` | `undefined` | - |
 | <a id="blogposts"></a> `blogPosts` | `public` | \{ `listBlogPosts`: `Promise`\<`BlogPostListResponse`\>; \} | `undefined` | - |
 | `blogPosts.listBlogPosts` | `public` | `Promise`\<`BlogPostListResponse`\> | `undefined` | - |
-| <a id="board"></a> `board` | `public` | \{ `addColumn`: `Promise`\<`BoardColumn`\>; `addExistingTaskToBoard`: `Promise`\<`Task`\>; `createBoard`: `Promise`\<`Board`\>; `createBoardTask`: `Promise`\<[`CreatedBoardTask`](routes/board.md#createdboardtask)\>; `deleteBoard`: `Promise`\<\{ `deletedTaskIds`: `string`[]; `disposition`: `string`; `message`: `string`; `reassignedTaskIds`: `string`[]; \}\>; `deleteColumn`: `Promise`\<`void`\>; `followBoard`: `Promise`\<`Board`\>; `getBoard`: `Promise`\<`BoardWithTasks`\>; `getBoardTasks`: `Promise`\<`Task`[]\>; `getProjectBoards`: `Promise`\<`Board`[]\>; `getProjectTasks`: `Promise`\<`any`\>; `getSimilarTasks`: `Promise`\<[`SimilarTasksResponse`](routes/board.md#similartasksresponse)\>; `moveTask`: `Promise`\<`Task`\>; `removeTaskFromBoard`: `Promise`\<`Task`\>; `reorderColumns`: `Promise`\<`BoardColumn`[]\>; `tagBoard`: `Promise`\<`Board`\>; `unfollowBoard`: `Promise`\<`Board`\>; `untagBoard`: `Promise`\<`Board`\>; `updateBoard`: `Promise`\<`Board`\>; `updateColumn`: `Promise`\<`BoardColumn`\>; \} | `undefined` | - |
+| <a id="board"></a> `board` | `public` | \{ `addColumn`: `Promise`\<`BoardColumn`\>; `addExistingTaskToBoard`: `Promise`\<`Task`\>; `createBoard`: `Promise`\<`Board`\>; `createBoardTask`: `Promise`\<[`CreatedBoardTask`](routes/board.md#createdboardtask)\>; `createTaskOption`: `Promise`\<`TaskFieldOption`\>; `deleteBoard`: `Promise`\<\{ `deletedTaskIds`: `string`[]; `disposition`: `string`; `message`: `string`; `reassignedTaskIds`: `string`[]; \}\>; `deleteColumn`: `Promise`\<`void`\>; `deleteTaskOption`: `Promise`\<\{ `archived`: `boolean`; \}\>; `followBoard`: `Promise`\<`Board`\>; `getBoard`: `Promise`\<`BoardWithTasks`\>; `getBoardTasks`: `Promise`\<`Task`[]\>; `getProjectBoards`: `Promise`\<`Board`[]\>; `getProjectTasks`: `Promise`\<`any`\>; `getSimilarTasks`: `Promise`\<[`SimilarTasksResponse`](routes/board.md#similartasksresponse)\>; `getTaskOptions`: `Promise`\<\{ `results`: `TaskFieldOption`[]; \}\>; `moveTask`: `Promise`\<`Task`\>; `removeTaskFromBoard`: `Promise`\<`Task`\>; `reorderColumns`: `Promise`\<`BoardColumn`[]\>; `reorderTaskOptions`: `Promise`\<\{ `results`: `TaskFieldOption`[]; \}\>; `tagBoard`: `Promise`\<`Board`\>; `unfollowBoard`: `Promise`\<`Board`\>; `untagBoard`: `Promise`\<`Board`\>; `updateBoard`: `Promise`\<`Board`\>; `updateColumn`: `Promise`\<`BoardColumn`\>; `updateTaskOption`: `Promise`\<`TaskFieldOption`\>; \} | `undefined` | - |
 | `board.addColumn` | `public` | `Promise`\<`BoardColumn`\> | `undefined` | - |
 | `board.addExistingTaskToBoard` | `public` | `Promise`\<`Task`\> | `undefined` | - |
 | `board.createBoard` | `public` | `Promise`\<`Board`\> | `undefined` | - |
 | `board.createBoardTask` | `public` | `Promise`\<[`CreatedBoardTask`](routes/board.md#createdboardtask)\> | `undefined` | - |
+| `board.createTaskOption` | `public` | `Promise`\<`TaskFieldOption`\> | `undefined` | - |
 | `board.deleteBoard` | `public` | `Promise`\<\{ `deletedTaskIds`: `string`[]; `disposition`: `string`; `message`: `string`; `reassignedTaskIds`: `string`[]; \}\> | `undefined` | - |
 | `board.deleteColumn` | `public` | `Promise`\<`void`\> | `undefined` | - |
+| `board.deleteTaskOption` | `public` | `Promise`\<\{ `archived`: `boolean`; \}\> | `undefined` | - |
 | `board.followBoard` | `public` | `Promise`\<`Board`\> | `undefined` | - |
 | `board.getBoard` | `public` | `Promise`\<`BoardWithTasks`\> | `undefined` | - |
 | `board.getBoardTasks` | `public` | `Promise`\<`Task`[]\> | `undefined` | - |
 | `board.getProjectBoards` | `public` | `Promise`\<`Board`[]\> | `undefined` | - |
 | `board.getProjectTasks` | `public` | `Promise`\<`any`\> | `undefined` | - |
 | `board.getSimilarTasks` | `public` | `Promise`\<[`SimilarTasksResponse`](routes/board.md#similartasksresponse)\> | `undefined` | - |
+| `board.getTaskOptions` | `public` | `Promise`\<\{ `results`: `TaskFieldOption`[]; \}\> | `undefined` | - |
 | `board.moveTask` | `public` | `Promise`\<`Task`\> | `undefined` | - |
 | `board.removeTaskFromBoard` | `public` | `Promise`\<`Task`\> | `undefined` | - |
 | `board.reorderColumns` | `public` | `Promise`\<`BoardColumn`[]\> | `undefined` | - |
+| `board.reorderTaskOptions` | `public` | `Promise`\<\{ `results`: `TaskFieldOption`[]; \}\> | `undefined` | - |
 | `board.tagBoard` | `public` | `Promise`\<`Board`\> | `undefined` | - |
 | `board.unfollowBoard` | `public` | `Promise`\<`Board`\> | `undefined` | - |
 | `board.untagBoard` | `public` | `Promise`\<`Board`\> | `undefined` | - |
 | `board.updateBoard` | `public` | `Promise`\<`Board`\> | `undefined` | - |
 | `board.updateColumn` | `public` | `Promise`\<`BoardColumn`\> | `undefined` | - |
+| `board.updateTaskOption` | `public` | `Promise`\<`TaskFieldOption`\> | `undefined` | - |
 | <a id="bot"></a> `bot` | `public` | \{ `createBot`: `Promise`\<[`CreateBotResponse`](routes/bot.md#createbotresponse)\>; `createBotKey`: `Promise`\<[`CreateBotKeyResponse`](routes/bot.md#createbotkeyresponse)\>; `deleteBot`: `Promise`\<`void`\>; `getBot`: `Promise`\<[`Bot`](routes/bot.md#bot)\>; `listBots`: `Promise`\<[`Bot`](routes/bot.md#bot)[]\>; `listProjectMemberships`: `Promise`\<[`BotProjectMembership`](routes/bot.md#botprojectmembership)[]\>; `removeProjectMembership`: `Promise`\<`void`\>; `revokeBotKey`: `Promise`\<`void`\>; `rotateBotKey`: `Promise`\<[`RotateBotKeyResponse`](routes/bot.md#rotatebotkeyresponse)\>; `setProjectMembership`: `Promise`\<[`BotProjectMembership`](routes/bot.md#botprojectmembership)\>; `updateBot`: `Promise`\<[`Bot`](routes/bot.md#bot)\>; `updateBotAvatar`: `Promise`\<[`UpdateBotAvatarResponse`](routes/bot.md#updatebotavatarresponse)\>; `updateBotKeyScopes`: `Promise`\<[`BotApiKeySummary`](routes/bot.md#botapikeysummary)\>; \} | `undefined` | - |
 | `bot.createBot` | `public` | `Promise`\<[`CreateBotResponse`](routes/bot.md#createbotresponse)\> | `undefined` | - |
 | `bot.createBotKey` | `public` | `Promise`\<[`CreateBotKeyResponse`](routes/bot.md#createbotkeyresponse)\> | `undefined` | - |
@@ -106,7 +111,7 @@ Creates an instance of NuramaClient.
 | `canvasLayout.getProjectCanvasLayout` | `public` | `Promise`\<`CanvasLayoutResponse`\> | `undefined` | - |
 | `canvasLayout.removeCanvasLayoutAssets` | `public` | `Promise`\<`RemoveCanvasLayoutItemsResponse`\> | `undefined` | - |
 | `canvasLayout.updateCanvasLayout` | `public` | `Promise`\<\{ `canvas`: `CanvasLayout`; \}\> | `undefined` | - |
-| <a id="chat"></a> `chat` | `public` | \{ `addAttachments`: `Promise`\<[`AttachmentUploadRecord`](routes/chat.md#attachmentuploadrecord)[]\>; `addMembers`: `Promise`\<`ChatMember`\>; `archiveMemberChat`: `Promise`\<`ChatMember`\>; `createAssetChatAndMessage`: `Promise`\<`any`\>; `createMemberChat`: `Promise`\<`ChatMember`\>; `createMessage`: `Promise`\<`ChatMessage`\>; `createMessageShortLink`: `Promise`\<\{ `code`: `string`; `shortUrl`: `string`; \}\>; `createReaction`: `Promise`\<`ChatMessage`\>; `createTopicChat`: `Promise`\<`Chat`\>; `deleteChat`: `Promise`\<`void`\>; `deleteMemberChat`: `Promise`\<`void`\>; `deleteMessage`: `Promise`\<`ChatMessage`\>; `fetchLinkPreviews`: `Promise`\<[`LinkPreviewResponse`](routes/chat.md#linkpreviewresponse)\>; `followChat`: `Promise`\<`void`\>; `getAddableMembers`: `Promise`\< \| [`AddableMembersByScope`](routes/chat.md#addablemembersbyscope) \| `Membership`[]\>; `getChat`: `Promise`\<`Chat`\>; `getChatByTopicId`: `Promise`\<`Chat`\>; `getMemberChat`: `Promise`\<`ChatMember`\>; `getMemberChatReadState`: `Promise`\<`ReadState`\>; `getMemberChatReadStates`: `Promise`\<\{ `results`: [`MemberChatReadState`](routes/chat.md#memberchatreadstate)[]; \}\>; `getMentionableAssets`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<`Asset`\>\>; `getMentionableFolders`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<`Folder`\>\>; `getMentionableKnowledge`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<[`MentionableKnowledgeItem`](routes/chat.md#mentionableknowledgeitem)\>\>; `getMentionablePublics`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<[`MentionablePublic`](routes/chat.md#mentionablepublic)\>\>; `getMentionableSubmissions`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<[`MentionableSubmission`](routes/chat.md#mentionablesubmission)\>\>; `getMentionableTasks`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<`any`\>\>; `getMentions`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<`ChatMessage`\>\>; `getMessage`: `Promise`\<`ChatMessage`\>; `getMessages`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<`ChatMessage`\>\>; `getReplies`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<`ChatMessage`\>\>; `getScopeAddableMembers`: `Promise`\< \| [`AddableMembersByScope`](routes/chat.md#addablemembersbyscope) \| `Membership`[]\>; `getUsersMemberChats`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<`ChatMember`\>\>; `getWorkspaceProjectChats`: `Promise`\<`any`[]\>; `highlightMessage`: `Promise`\<`ChatMessage`\>; `markMemberChatCaughtUp`: `Promise`\<`ReadState`\>; `removeAttachment`: `Promise`\<`ChatMessage`\>; `removeMembers`: `Promise`\<`ChatMember`\>; `removeReaction`: `Promise`\<`ChatMessage`\>; `reviseMessage`: `Promise`\<`ChatMessage`\>; `unarchiveMemberChat`: `Promise`\<`ChatMember`\>; `unfollowChat`: `Promise`\<`void`\>; `unhighlightMessage`: `Promise`\<`ChatMessage`\>; `updateChatSubject`: `Promise`\<`Chat`\>; `updateMemberChat`: `Promise`\<`ChatMember`\>; `updateMemberChatIcon`: `Promise`\<\{ `chat`: `ChatMember`; \} & [`AttachmentUploadRecord`](routes/chat.md#attachmentuploadrecord)\>; \} | `undefined` | - |
+| <a id="chat"></a> `chat` | `public` | \{ `addAttachments`: `Promise`\<[`AttachmentUploadRecord`](routes/chat.md#attachmentuploadrecord)[]\>; `addMembers`: `Promise`\<`ChatMember`\>; `archiveMemberChat`: `Promise`\<`ChatMember`\>; `createAssetChatAndMessage`: `Promise`\<`any`\>; `createMemberChat`: `Promise`\<`ChatMember`\>; `createMessage`: `Promise`\<`ChatMessage`\>; `createMessageShortLink`: `Promise`\<\{ `code`: `string`; `shortUrl`: `string`; \}\>; `createReaction`: `Promise`\<`ChatMessage`\>; `createTopicChat`: `Promise`\<`Chat`\>; `deleteChat`: `Promise`\<`void`\>; `deleteMemberChat`: `Promise`\<`void`\>; `deleteMessage`: `Promise`\<`ChatMessage`\>; `fetchLinkPreviews`: `Promise`\<[`LinkPreviewResponse`](routes/chat.md#linkpreviewresponse)\>; `followChat`: `Promise`\<`void`\>; `getAddableMembers`: `Promise`\< \| [`AddableMembersByScope`](routes/chat.md#addablemembersbyscope) \| `Membership`[]\>; `getAttachmentAnnotations`: `Promise`\<\{ `results`: [`AttachmentAnnotationEntry`](routes/chat.md#attachmentannotationentry)[]; \}\>; `getChat`: `Promise`\<`Chat`\>; `getChatByTopicId`: `Promise`\<`Chat`\>; `getMemberChat`: `Promise`\<`ChatMember`\>; `getMemberChatReadState`: `Promise`\<`ReadState`\>; `getMemberChatReadStates`: `Promise`\<\{ `results`: [`MemberChatReadState`](routes/chat.md#memberchatreadstate)[]; \}\>; `getMentionableAssets`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<`Asset`\>\>; `getMentionableFolders`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<`Folder`\>\>; `getMentionableKnowledge`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<[`MentionableKnowledgeItem`](routes/chat.md#mentionableknowledgeitem)\>\>; `getMentionablePublics`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<[`MentionablePublic`](routes/chat.md#mentionablepublic)\>\>; `getMentionableSubmissions`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<[`MentionableSubmission`](routes/chat.md#mentionablesubmission)\>\>; `getMentionableTasks`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<`any`\>\>; `getMentions`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<`ChatMessage`\>\>; `getMessage`: `Promise`\<`ChatMessage`\>; `getMessages`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<`ChatMessage`\>\>; `getReplies`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<`ChatMessage`\>\>; `getScopeAddableMembers`: `Promise`\< \| [`AddableMembersByScope`](routes/chat.md#addablemembersbyscope) \| `Membership`[]\>; `getUsersMemberChats`: `Promise`\<[`PaginatedResponse`](routes/chat.md#paginatedresponse)\<`ChatMember`\>\>; `getWorkspaceProjectChats`: `Promise`\<`any`[]\>; `highlightMessage`: `Promise`\<`ChatMessage`\>; `markMemberChatCaughtUp`: `Promise`\<`ReadState`\>; `removeAttachment`: `Promise`\<`ChatMessage`\>; `removeMembers`: `Promise`\<`ChatMember`\>; `removeReaction`: `Promise`\<`ChatMessage`\>; `reviseMessage`: `Promise`\<`ChatMessage`\>; `unarchiveMemberChat`: `Promise`\<`ChatMember`\>; `unfollowChat`: `Promise`\<`void`\>; `unhighlightMessage`: `Promise`\<`ChatMessage`\>; `updateChatSubject`: `Promise`\<`Chat`\>; `updateMemberChat`: `Promise`\<`ChatMember`\>; `updateMemberChatIcon`: `Promise`\<\{ `chat`: `ChatMember`; \} & [`AttachmentUploadRecord`](routes/chat.md#attachmentuploadrecord)\>; \} | `undefined` | - |
 | `chat.addAttachments` | `public` | `Promise`\<[`AttachmentUploadRecord`](routes/chat.md#attachmentuploadrecord)[]\> | `undefined` | - |
 | `chat.addMembers` | `public` | `Promise`\<`ChatMember`\> | `undefined` | - |
 | `chat.archiveMemberChat` | `public` | `Promise`\<`ChatMember`\> | `undefined` | - |
@@ -122,6 +127,7 @@ Creates an instance of NuramaClient.
 | `chat.fetchLinkPreviews` | `public` | `Promise`\<[`LinkPreviewResponse`](routes/chat.md#linkpreviewresponse)\> | `undefined` | - |
 | `chat.followChat` | `public` | `Promise`\<`void`\> | `undefined` | - |
 | `chat.getAddableMembers` | `public` | `Promise`\< \| [`AddableMembersByScope`](routes/chat.md#addablemembersbyscope) \| `Membership`[]\> | `undefined` | - |
+| `chat.getAttachmentAnnotations` | `public` | `Promise`\<\{ `results`: [`AttachmentAnnotationEntry`](routes/chat.md#attachmentannotationentry)[]; \}\> | `undefined` | - |
 | `chat.getChat` | `public` | `Promise`\<`Chat`\> | `undefined` | - |
 | `chat.getChatByTopicId` | `public` | `Promise`\<`Chat`\> | `undefined` | - |
 | `chat.getMemberChat` | `public` | `Promise`\<`ChatMember`\> | `undefined` | - |
@@ -195,7 +201,7 @@ Creates an instance of NuramaClient.
 | `folder.untagFolder` | `public` | `Promise`\<`Folder`\> | `undefined` | - |
 | `folder.updateFolder` | `public` | `Promise`\<`Folder`\> | `undefined` | - |
 | `folder.updateFolderIcon` | `public` | `Promise`\<`any`\> | `undefined` | - |
-| <a id="instance"></a> `instance` | `public` | \{ `addApprovedEmail`: `Promise`\<`InstanceApprovedEmail`\>; `addOwner`: `Promise`\<`InstanceOwner`\>; `getAccess`: `Promise`\<`InstanceAccess`\>; `getApprovedEmails`: `Promise`\<\{ `results`: `InstanceApprovedEmail`[]; \}\>; `getAuditLog`: `Promise`\<`InstanceAuditLogPage`\>; `getOverview`: `Promise`\<`InstanceOverview`\>; `getOwnerCandidates`: `Promise`\<\{ `results`: `InstanceOwnerCandidate`[]; \}\>; `getOwners`: `Promise`\<`InstanceOwnerList`\>; `getSettings`: `Promise`\<`InstanceSettings`\>; `getUser`: `Promise`\<`InstanceUserDetail`\>; `getUsers`: `Promise`\<`InstancePage`\<`InstanceUser`\>\>; `getWorkspaces`: `Promise`\<`InstancePage`\<`InstanceWorkspace`\>\>; `lockUser`: `Promise`\<`InstanceUser`\>; `refreshLicence`: `Promise`\<\{ `licence`: `InstanceLicenceDetail` \| `null`; \}\>; `removeApprovedEmail`: `Promise`\<`void`\>; `removeOwner`: `Promise`\<`void`\>; `resendUserVerification`: `Promise`\<`InstanceUser`\>; `resetUserMfa`: `Promise`\<`InstanceUser`\>; `signOutUser`: `Promise`\<`InstanceUser`\>; `unlockUser`: `Promise`\<`InstanceUser`\>; `updateSettings`: `Promise`\<`InstanceSettings`\>; \} | `undefined` | - |
+| <a id="instance"></a> `instance` | `public` | \{ `addApprovedEmail`: `Promise`\<`InstanceApprovedEmail`\>; `addOwner`: `Promise`\<`InstanceOwner`\>; `getAccess`: `Promise`\<`InstanceAccess`\>; `getApprovedEmails`: `Promise`\<\{ `results`: `InstanceApprovedEmail`[]; \}\>; `getAuditLog`: `Promise`\<`InstanceAuditLogPage`\>; `getOverview`: `Promise`\<`InstanceOverview`\>; `getOwnerCandidates`: `Promise`\<\{ `results`: `InstanceOwnerCandidate`[]; \}\>; `getOwners`: `Promise`\<`InstanceOwnerList`\>; `getSettings`: `Promise`\<`InstanceSettings`\>; `getStorage`: `Promise`\<`InstanceStorage`\>; `getUser`: `Promise`\<`InstanceUserDetail`\>; `getUsers`: `Promise`\<`InstancePage`\<`InstanceUser`\>\>; `getWorkspaces`: `Promise`\<`InstancePage`\<`InstanceWorkspace`\>\>; `lockUser`: `Promise`\<`InstanceUser`\>; `refreshLicence`: `Promise`\<\{ `licence`: `InstanceLicenceDetail` \| `null`; \}\>; `removeApprovedEmail`: `Promise`\<`void`\>; `removeOwner`: `Promise`\<`void`\>; `resendUserVerification`: `Promise`\<`InstanceUser`\>; `resetUserMfa`: `Promise`\<`InstanceUser`\>; `signOutUser`: `Promise`\<`InstanceUser`\>; `unlockUser`: `Promise`\<`InstanceUser`\>; `updateSettings`: `Promise`\<`InstanceSettings`\>; \} | `undefined` | - |
 | `instance.addApprovedEmail` | `public` | `Promise`\<`InstanceApprovedEmail`\> | `undefined` | - |
 | `instance.addOwner` | `public` | `Promise`\<`InstanceOwner`\> | `undefined` | - |
 | `instance.getAccess` | `public` | `Promise`\<`InstanceAccess`\> | `undefined` | - |
@@ -205,6 +211,7 @@ Creates an instance of NuramaClient.
 | `instance.getOwnerCandidates` | `public` | `Promise`\<\{ `results`: `InstanceOwnerCandidate`[]; \}\> | `undefined` | - |
 | `instance.getOwners` | `public` | `Promise`\<`InstanceOwnerList`\> | `undefined` | - |
 | `instance.getSettings` | `public` | `Promise`\<`InstanceSettings`\> | `undefined` | - |
+| `instance.getStorage` | `public` | `Promise`\<`InstanceStorage`\> | `undefined` | - |
 | `instance.getUser` | `public` | `Promise`\<`InstanceUserDetail`\> | `undefined` | - |
 | `instance.getUsers` | `public` | `Promise`\<`InstancePage`\<`InstanceUser`\>\> | `undefined` | - |
 | `instance.getWorkspaces` | `public` | `Promise`\<`InstancePage`\<`InstanceWorkspace`\>\> | `undefined` | - |
@@ -242,7 +249,7 @@ Creates an instance of NuramaClient.
 | `joinLink.rollJoinLink` | `public` | `Promise`\<`JoinLink`\> | `undefined` | - |
 | `joinLink.updateJoinLink` | `public` | `Promise`\<`JoinLink`\> | `undefined` | - |
 | `joinLink.updateJoinRequestCooldown` | `public` | `Promise`\<`ProjectJoinRequest`\> | `undefined` | - |
-| <a id="knowledge"></a> `knowledge` | `public` | \{ `applyAiText`: `Promise`\<`KnowledgeItem`\>; `approveProposal`: `Promise`\<`KnowledgeItemUpdateResult`\>; `createItem`: `Promise`\<`KnowledgeItem`\>; `createMediaUploads`: `Promise`\<`KnowledgeMediaUploadResult`[]\>; `createRelease`: `Promise`\<`KnowledgeItemRelease`\>; `deleteItem`: `Promise`\<`void`\>; `followItem`: `Promise`\<`KnowledgeItem`\>; `getAiTextEstimate`: `Promise`\<`KnowledgeAiTextEstimate`\>; `getImportPreview`: `Promise`\<`KnowledgeImportPreview`\>; `getItem`: `Promise`\<`KnowledgeItem`\>; `getItemChat`: `Promise`\<`Chat`\>; `getProjectContext`: `Promise`\<`KnowledgeProjectContext`\>; `getProjectItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `getProposals`: `Promise`\<`KnowledgeItemProposal`[]\>; `getReleases`: `Promise`\<`KnowledgeItemRelease`[]\>; `getTemplate`: `Promise`\<`KnowledgeTemplate`\>; `getTemplates`: `Promise`\<`KnowledgeTemplateSummary`[]\>; `getWorkspaceItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `importMarkdown`: `Promise`\<`KnowledgeItem`\>; `promoteAsset`: `Promise`\<`KnowledgeItem`\>; `rejectProposal`: `Promise`\<`KnowledgeItemProposal`\>; `runAiText`: `Promise`\<`KnowledgeAiTextProposal`\>; `tagItem`: `Promise`\<`KnowledgeItem`\>; `unfollowItem`: `Promise`\<`KnowledgeItem`\>; `untagItem`: `Promise`\<`KnowledgeItem`\>; `updateItem`: `Promise`\<`KnowledgeItemUpdateResult`\>; \} | `undefined` | - |
+| <a id="knowledge"></a> `knowledge` | `public` | \{ `applyAiText`: `Promise`\<`KnowledgeItem`\>; `approveProposal`: `Promise`\<`KnowledgeItemUpdateResult`\>; `createItem`: `Promise`\<`KnowledgeItem`\>; `createMediaUploads`: `Promise`\<`KnowledgeMediaUploadResult`[]\>; `createRelease`: `Promise`\<`KnowledgeItemRelease`\>; `deleteItem`: `Promise`\<`void`\>; `followItem`: `Promise`\<`KnowledgeItem`\>; `generateAiBrief`: `Promise`\<`KnowledgeAiBriefDraft`\>; `getAiBrief`: `Promise`\<`KnowledgeAiBriefState`\>; `getAiTextEstimate`: `Promise`\<`KnowledgeAiTextEstimate`\>; `getImportPreview`: `Promise`\<`KnowledgeImportPreview`\>; `getItem`: `Promise`\<`KnowledgeItem`\>; `getItemChat`: `Promise`\<`Chat`\>; `getProjectContext`: `Promise`\<`KnowledgeProjectContext`\>; `getProjectItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `getProposals`: `Promise`\<`KnowledgeItemProposal`[]\>; `getReleases`: `Promise`\<`KnowledgeItemRelease`[]\>; `getTemplate`: `Promise`\<`KnowledgeTemplate`\>; `getTemplates`: `Promise`\<`KnowledgeTemplateSummary`[]\>; `getWorkspaceItems`: `Promise`\<`KnowledgeItemSummary`[]\>; `importMarkdown`: `Promise`\<`KnowledgeItem`\>; `promoteAsset`: `Promise`\<`KnowledgeItem`\>; `rejectProposal`: `Promise`\<`KnowledgeItemProposal`\>; `removeAiBrief`: `Promise`\<`KnowledgeItem`\>; `runAiText`: `Promise`\<`KnowledgeAiTextProposal`\>; `saveAiBrief`: `Promise`\<`KnowledgeItem`\>; `tagItem`: `Promise`\<`KnowledgeItem`\>; `unfollowItem`: `Promise`\<`KnowledgeItem`\>; `untagItem`: `Promise`\<`KnowledgeItem`\>; `updateItem`: `Promise`\<`KnowledgeItemUpdateResult`\>; \} | `undefined` | - |
 | `knowledge.applyAiText` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.approveProposal` | `public` | `Promise`\<`KnowledgeItemUpdateResult`\> | `undefined` | - |
 | `knowledge.createItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
@@ -250,6 +257,8 @@ Creates an instance of NuramaClient.
 | `knowledge.createRelease` | `public` | `Promise`\<`KnowledgeItemRelease`\> | `undefined` | - |
 | `knowledge.deleteItem` | `public` | `Promise`\<`void`\> | `undefined` | - |
 | `knowledge.followItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
+| `knowledge.generateAiBrief` | `public` | `Promise`\<`KnowledgeAiBriefDraft`\> | `undefined` | - |
+| `knowledge.getAiBrief` | `public` | `Promise`\<`KnowledgeAiBriefState`\> | `undefined` | - |
 | `knowledge.getAiTextEstimate` | `public` | `Promise`\<`KnowledgeAiTextEstimate`\> | `undefined` | - |
 | `knowledge.getImportPreview` | `public` | `Promise`\<`KnowledgeImportPreview`\> | `undefined` | - |
 | `knowledge.getItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
@@ -264,7 +273,9 @@ Creates an instance of NuramaClient.
 | `knowledge.importMarkdown` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.promoteAsset` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.rejectProposal` | `public` | `Promise`\<`KnowledgeItemProposal`\> | `undefined` | - |
+| `knowledge.removeAiBrief` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.runAiText` | `public` | `Promise`\<`KnowledgeAiTextProposal`\> | `undefined` | - |
+| `knowledge.saveAiBrief` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.tagItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.unfollowItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
 | `knowledge.untagItem` | `public` | `Promise`\<`KnowledgeItem`\> | `undefined` | - |
@@ -343,11 +354,12 @@ Creates an instance of NuramaClient.
 | `socket.subscribe` | `public` | \<`T`\>(`channel`, `event`, `callback`) => `Promise`\<`void`\> | `undefined` | Subscribe to an event on a channel |
 | `socket.subscribePublic` | `public` | \<`T`\>(`publicToken`, `event`, `callback`) => `Promise`\<`void`\> | `undefined` | Subscribe to an event on a public channel Automatically connects to the public channel if not already connected |
 | `socket.unsubscribe` | `public` | (`channel`, `event`, `callback?`) => `void` | `undefined` | Stop listening for an event on a channel. If `callback` is provided, only that specific listener is removed; otherwise every listener for that event is cleared. |
-| <a id="storage"></a> `storage` | `public` | \{ `getStorageBreakdown`: `Promise`\<[`StorageBreakdown`](routes/storage.md#storagebreakdown)\>; `getStorageChart`: `Promise`\<[`ChartDataResponse`](routes/storage.md#chartdataresponse)\>; `getStorageFiles`: `Promise`\<[`StorageFiles`](routes/storage.md#storagefiles)\>; `getStorageRecord`: `Promise`\<[`StorageRecord`](routes/storage.md#storagerecord)\>; \} | `undefined` | - |
+| <a id="storage"></a> `storage` | `public` | \{ `getStorageBreakdown`: `Promise`\<[`StorageBreakdown`](routes/storage.md#storagebreakdown)\>; `getStorageChart`: `Promise`\<[`ChartDataResponse`](routes/storage.md#chartdataresponse)\>; `getStorageFiles`: `Promise`\<[`StorageFiles`](routes/storage.md#storagefiles)\>; `getStorageRecord`: `Promise`\<[`StorageRecord`](routes/storage.md#storagerecord)\>; `getWorkspaceStorageFiles`: `Promise`\<[`WorkspaceStorageFiles`](routes/storage.md#workspacestoragefiles)\>; \} | `undefined` | - |
 | `storage.getStorageBreakdown` | `public` | `Promise`\<[`StorageBreakdown`](routes/storage.md#storagebreakdown)\> | `undefined` | - |
 | `storage.getStorageChart` | `public` | `Promise`\<[`ChartDataResponse`](routes/storage.md#chartdataresponse)\> | `undefined` | - |
 | `storage.getStorageFiles` | `public` | `Promise`\<[`StorageFiles`](routes/storage.md#storagefiles)\> | `undefined` | - |
 | `storage.getStorageRecord` | `public` | `Promise`\<[`StorageRecord`](routes/storage.md#storagerecord)\> | `undefined` | - |
+| `storage.getWorkspaceStorageFiles` | `public` | `Promise`\<[`WorkspaceStorageFiles`](routes/storage.md#workspacestoragefiles)\> | `undefined` | - |
 | <a id="subscription"></a> `subscription` | `readonly` | [`SubscriptionMethods`](#subscriptionmethods) | `undefined` | - |
 | <a id="supportchat"></a> `supportChat` | `public` | \{ `createAttachment`: `Promise`\<`SupportChatCreateAttachmentResponse`\>; `getTopic`: `Promise`\<`SupportChatGetTopicResponse`\>; \} | `undefined` | - |
 | `supportChat.createAttachment` | `public` | `Promise`\<`SupportChatCreateAttachmentResponse`\> | `undefined` | - |
@@ -5630,6 +5642,32 @@ ReturnType.updateSelf
 
 #### Methods
 
+##### cancelPruneOriginals()
+
+```ts
+cancelPruneOriginals(workspaceId, selection): Promise<AssetPruneCancelResult>;
+```
+
+Cancels every waiting prune in the selection. Needs `canPruneAsset` on the workspace.
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `workspaceId` | `string` |
+| `selection` | \{ `assetIds`: `string`[]; \} |
+| `selection.assetIds` | `string`[] |
+
+###### Returns
+
+`Promise`\<`AssetPruneCancelResult`\>
+
+###### Inherited from
+
+```ts
+ReturnType.cancelPruneOriginals
+```
+
 ##### createFiles()
 
 ```ts
@@ -6007,6 +6045,60 @@ Asks what deleting these paths would reach, without deleting anything.
 ReturnType.previewDeleteFiles
 ```
 
+##### previewPruneOriginals()
+
+```ts
+previewPruneOriginals(workspaceId, selection): Promise<AssetPrunePreview>;
+```
+
+What pruning the originals of a selection of the workspace's assets would do,
+without doing it. The assets may be in any of its projects or in none.
+Needs `canPruneAsset` on the workspace.
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `workspaceId` | `string` |
+| `selection` | \{ `assetIds`: `string`[]; \} |
+| `selection.assetIds` | `string`[] |
+
+###### Returns
+
+`Promise`\<`AssetPrunePreview`\>
+
+###### Inherited from
+
+```ts
+ReturnType.previewPruneOriginals
+```
+
+##### pruneOriginals()
+
+```ts
+pruneOriginals(workspaceId, selection): Promise<AssetPruneRequestResult>;
+```
+
+Requests prunes for every asset in the selection that can be pruned. Needs `canPruneAsset` on the workspace.
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `workspaceId` | `string` |
+| `selection` | \{ `assetIds`: `string`[]; \} |
+| `selection.assetIds` | `string`[] |
+
+###### Returns
+
+`Promise`\<`AssetPruneRequestResult`\>
+
+###### Inherited from
+
+```ts
+ReturnType.pruneOriginals
+```
+
 ##### sendFilesToProject()
 
 ```ts
@@ -6180,6 +6272,24 @@ Narrow an unknown thrown value to an API error carrying an HTTP status.
 `error is ApiError`
 
 ## References
+
+### AttachmentAnnotation
+
+Re-exports [AttachmentAnnotation](routes/chat.md#attachmentannotation)
+
+***
+
+### AttachmentAnnotationEntry
+
+Re-exports [AttachmentAnnotationEntry](routes/chat.md#attachmentannotationentry)
+
+***
+
+### AttachmentAnnotationsInput
+
+Re-exports [AttachmentAnnotationsInput](routes/chat.md#attachmentannotationsinput)
+
+***
 
 ### Bot
 
