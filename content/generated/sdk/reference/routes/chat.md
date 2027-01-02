@@ -1245,10 +1245,17 @@ type Annotation =
 ### AttachmentAnnotation
 
 ```ts
-type AttachmentAnnotation = DotAnnotation | PathAnnotation;
+type AttachmentAnnotation = 
+  | DotAnnotation
+  | PathAnnotation
+  | FrameCommentAnnotation;
 ```
 
-The marks an image attachment accepts: the tools the web app offers on images.
+A mark on a chat attachment, the tools the web app offers on an asset of its kind:
+- an image: `dot` and `path` marks;
+- a video: `frameComment` marks pinned to a moment (`startTimestamp`, ms) or a range
+  (with `endTimestamp`), each holding up to ten dots and paths drawn on that frame;
+- an audio file: `frameComment` marks with nothing drawn on them.
 
 ***
 
@@ -1271,7 +1278,8 @@ type AttachmentAnnotationsInput =
 Marks on one chat attachment, naming it in one of two ways:
 - `file`: a file sent in this same request's `attachments`, by its `id`;
 - `assetId`: an attachment already in the chat, on any message.
-Only image attachments can be marked, with `dot` and `path` marks.
+Only image, video and audio attachments can be marked, each with the marks its kind takes
+(see `AttachmentAnnotation`).
 
 ***
 

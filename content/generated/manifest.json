@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-30T16:39:02.215Z",
+  "generatedAt": "2027-01-02T09:09:21.551Z",
   "source": {
     "repository": "nurama-team/nurama",
-    "commit": "9608235d02d02e038e44ded836e7aa2421be2860",
+    "commit": "c6c4d8f578c7e9f65d7896e07346ebbedcf8978c",
     "ref": "release/production"
   },
   "versions": {

@@ -28609,26 +28609,30 @@
         }
       },
       "AttachmentAnnotation": {
-        "description": "A mark on an image attachment: a dot or a freehand path, the tools the web app offers on images. Same shape as the message annotation of that type.\n",
+        "description": "A mark on a chat attachment, the tools the web app offers on an asset of that kind, in the same shape as the message annotation of that type. An image takes a dot or a freehand path. A video or audio file takes a `frameComment` pinned to a moment (`startTimestamp`, or the legacy `timestamp`) or a range (`startTimestamp` and `endTimestamp`), in milliseconds; on a video its `nestedAnnotations` may hold dots and paths drawn on that frame, and on audio it holds none.\n",
         "oneOf": [
           {
             "$ref": "#/components/schemas/DotAnnotation"
           },
           {
             "$ref": "#/components/schemas/PathAnnotation"
+          },
+          {
+            "$ref": "#/components/schemas/FrameCommentAnnotation"
           }
         ],
         "discriminator": {
           "propertyName": "type",
           "mapping": {
             "dot": "#/components/schemas/DotAnnotation",
-            "path": "#/components/schemas/PathAnnotation"
+            "path": "#/components/schemas/PathAnnotation",
+            "frameComment": "#/components/schemas/FrameCommentAnnotation"
           }
         }
       },
       "AttachmentAnnotationsInput": {
         "type": "object",
-        "description": "Marks on one chat attachment, naming it by exactly one of `file` (a file sent in the same request's `attachments`, by its `id`) or `assetId` (an attachment already in the chat, on any message). Only image attachments can be marked (`attachmentAnnotationNotImage`), only with `dot` and `path` marks (`attachmentAnnotationTypeNotAllowed`). An `assetId` from another chat is refused with `assetDoesNotBelongToChat`; a `file` that is not among the attachments with `attachmentAnnotationFileNotFound`; two entries for one attachment with `attachmentAnnotationDuplicate`.\n",
+        "description": "Marks on one chat attachment, naming it by exactly one of `file` (a file sent in the same request's `attachments`, by its `id`) or `assetId` (an attachment already in the chat, on any message). Only image, video and audio attachments can be marked (`attachmentAnnotationNotImage`), each only with the marks its kind takes (see `AttachmentAnnotation`; otherwise `attachmentAnnotationTypeNotAllowed`, as is a `frameComment` with no time). An `assetId` from another chat is refused with `assetDoesNotBelongToChat`; a `file` that is not among the attachments with `attachmentAnnotationFileNotFound`; two entries for one attachment with `attachmentAnnotationDuplicate`.\n",
         "properties": {
           "file": {
             "type": "integer",
